@@ -457,13 +457,13 @@
     <section class="board-card" aria-live="polite">
       <div class="board-head">
         <h2 id="board-title" class="board-title">🏆 表情包乒乓球 · 最高分榜</h2>
-        <span class="board-sub">目前先存於本機瀏覽器（顯示玩家、分數與時間）</span>
+        <span class="board-sub">跨裝置共用雲端榜（顯示玩家、分數與時間）</span>
       </div>
 
       <div id="submit-box" class="score-submit-box hidden">
         <span id="pending-score-label" class="pill-stat">本局得分: 0</span>
         <input id="player-name-input" class="name-input" type="text" maxlength="20" placeholder="輸入你的名字或暱稱..." />
-        <button class="action-btn" type="button" onclick="confirmSubmitScore()">送出上榜</button>
+        <button id="submit-score-btn" class="action-btn" type="button" onclick="confirmSubmitScore()">送出上榜</button>
         <button class="action-btn secondary" type="button" onclick="cancelSubmitScore()">略過</button>
       </div>
 
@@ -472,15 +472,19 @@
   </div>
 
   <script>
+    const SUPABASE_URL = "https://kqcwjyinlagqjfmmsgtv.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_KHtzmDO7Fb_xLNP6tw_yqQ_3tvz0EAb";
+
     const GAME_META = {
-      pong: { label: "表情包乒乓球", key: "eason_lb_pong" },
-      mole: { label: "打表情包", key: "eason_lb_mole" },
-      "2048": { label: "2048", key: "eason_lb_2048" },
-      snake: { label: "貪食蛇", key: "eason_lb_snake" }
+      pong: { label: "表情包乒乓球" },
+      mole: { label: "打表情包" },
+      "2048": { label: "2048" },
+      snake: { label: "貪食蛇" }
     };
 
     let activeGame = "pong";
     let pendingSubmission = null; // { game, score }
+    let isSubmitting = false;
 
     function formatNow() {
       const d = new Date();
@@ -488,21 +492,42 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    function readBoard(game) {
-      try {
-        const raw = localStorage.getItem(GAME_META[game].key);
-        const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-      } catch {
-        return [];
-      }
+    async function fetchCloudBoard(game) {
+      const url = `${SUPABASE_URL}/rest/v1/leaderboard?game=eq.${encodeURIComponent(game)}&select=player_name,score,played_at&order=score.desc,created_at.desc&limit=10`;
+      const res = await fetch(url, {
+        headers: {
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+        }
+      });
+      if (!res.ok) throw new Error("讀取雲端排行榜失敗");
+      const rows = await res.json();
+      return Array.isArray(rows)
+        ? rows.map((r) => ({ name: r.player_name, score: r.score, time: r.played_at }))
+        : [];
     }
 
-    function writeBoard(game, list) {
-      localStorage.setItem(GAME_META[game].key, JSON.stringify(list));
+    async function insertCloudBoard(game, entry) {
+      const url = `${SUPABASE_URL}/rest/v1/leaderboard`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify({
+          game,
+          player_name: entry.name,
+          score: entry.score,
+          played_at: entry.time
+        })
+      });
+      if (!res.ok) throw new Error("寫入雲端排行榜失敗");
     }
 
-    function renderLeaderboard() {
+    async function renderLeaderboard() {
       const meta = GAME_META[activeGame];
       document.getElementById("board-title").textContent = `🏆 ${meta.label} · 最高分榜`;
 
@@ -514,34 +539,37 @@
         submitBox.classList.add("hidden");
       }
 
-      const list = readBoard(activeGame)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 10);
-
       const ul = document.getElementById("rank-list");
-      ul.innerHTML = "";
+      ul.innerHTML = '<li class="empty-rank">正在讀取雲端排行榜...</li>';
 
-      if (!list.length) {
-        ul.innerHTML = '<li class="empty-rank">還沒有紀錄，玩完一局填寫名字就能上榜！</li>';
-        return;
+      try {
+        const list = await fetchCloudBoard(activeGame);
+        ul.innerHTML = "";
+
+        if (!list.length) {
+          ul.innerHTML = '<li class="empty-rank">還沒有紀錄，玩完一局填寫名字就能上榜！</li>';
+          return;
+        }
+
+        list.forEach((row, idx) => {
+          const li = document.createElement("li");
+          li.className = "rank-item";
+          const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+          li.innerHTML = `
+            <div class="rank-left">
+              <span class="rank-medal">${medal}</span>
+              <span class="rank-player">${escapeHtml(row.name)}</span>
+            </div>
+            <div class="rank-right">
+              <span class="rank-time">${escapeHtml(row.time)}</span>
+              <span class="rank-pts">${row.score} 分</span>
+            </div>
+          `;
+          ul.appendChild(li);
+        });
+      } catch {
+        ul.innerHTML = '<li class="empty-rank">雲端排行榜暫時無法連線，請確認金鑰與資料表是否已建立。</li>';
       }
-
-      list.forEach((row, idx) => {
-        const li = document.createElement("li");
-        li.className = "rank-item";
-        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
-        li.innerHTML = `
-          <div class="rank-left">
-            <span class="rank-medal">${medal}</span>
-            <span class="rank-player">${escapeHtml(row.name)}</span>
-          </div>
-          <div class="rank-right">
-            <span class="rank-time">${escapeHtml(row.time)}</span>
-            <span class="rank-pts">${row.score} 分</span>
-          </div>
-        `;
-        ul.appendChild(li);
-      });
     }
 
     function escapeHtml(str) {
@@ -562,24 +590,33 @@
       input.focus();
     }
 
-    function confirmSubmitScore() {
-      if (!pendingSubmission) return;
+    async function confirmSubmitScore() {
+      if (!pendingSubmission || isSubmitting) return;
       const input = document.getElementById("player-name-input");
+      const btn = document.getElementById("submit-score-btn");
       const name = (input.value || "").trim() || "匿名玩家";
       localStorage.setItem("eason_last_player_name", name);
 
-      const { game, score } = pendingSubmission;
-      const current = readBoard(game);
-      current.push({
-        name,
-        score,
-        time: formatNow()
-      });
-      current.sort((a, b) => b.score - a.score);
-      writeBoard(game, current.slice(0, 20));
+      isSubmitting = true;
+      btn.disabled = true;
+      btn.textContent = "送出中...";
 
-      pendingSubmission = null;
-      renderLeaderboard();
+      try {
+        const { game, score } = pendingSubmission;
+        await insertCloudBoard(game, {
+          name,
+          score,
+          time: formatNow()
+        });
+        pendingSubmission = null;
+        await renderLeaderboard();
+      } catch {
+        alert("送出失敗，請檢查 Supabase 金鑰或資料表權限後再試一次。");
+      } finally {
+        isSubmitting = false;
+        btn.disabled = false;
+        btn.textContent = "送出上榜";
+      }
     }
 
     function cancelSubmitScore() {
