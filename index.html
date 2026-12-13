@@ -1,21 +1,20 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Eason · 個人主頁</title>
+  <title>Eason · eason.date</title>
   <style>
     :root {
-      --bg: #f4f5f7;
-      --card: rgba(255, 255, 255, 0.88);
-      --card-border: rgba(15, 23, 42, 0.08);
-      --text: #111827;
-      --muted: #525d73;
-      --accent: #111827;
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --text: #18202c;
+      --muted: #5c6678;
+      --line: rgba(24, 32, 44, 0.08);
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.1);
       --shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
-      --shadow-hover: 0 16px 36px rgba(15, 23, 42, 0.1);
-      --radius: 24px;
+      --radius: 22px;
     }
 
     * {
@@ -26,220 +25,272 @@
       margin: 0;
       min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background:
-        radial-gradient(circle at 12% 10%, rgba(59, 130, 246, 0.08), transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(245, 158, 11, 0.09), transparent 45%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
-      padding: 36px 18px 64px;
+      padding: 24px 16px 56px;
     }
 
-    .container {
-      max-width: 960px;
+    .wrap {
+      max-width: 920px;
       margin: 0 auto;
     }
 
-    .hero {
-      margin-bottom: 24px;
-      padding: 8px 4px;
-    }
-
-    .hero-badge {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(17, 24, 39, 0.06);
-      color: var(--text);
-      margin-bottom: 12px;
-    }
-
-    h1 {
-      margin: 0 0 8px;
-      font-size: clamp(28px, 5vw, 40px);
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-    }
-
-    .hero-sub {
-      margin: 0;
-      font-size: 15px;
-      line-height: 1.6;
-      color: var(--muted);
-      max-width: 620px;
-    }
-
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--card);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: var(--shadow);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      text-decoration: none;
-      color: inherit;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .card-link:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-hover);
-    }
-
-    .span-2 {
-      grid-column: span 2;
-    }
-
-    .card-tag {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    .card-title {
-      margin: 4px 0 6px;
-      font-size: 20px;
-      font-weight: 700;
-      line-height: 1.25;
-    }
-
-    .card-desc {
-      margin: 0;
-      font-size: 14px;
-      line-height: 1.55;
-      color: var(--muted);
-    }
-
-    .card-footer {
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 6px;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 14px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       font-size: 14px;
       font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      padding: 4px 8px;
     }
 
-    .pill {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(17, 24, 39, 0.06);
-      margin-right: 6px;
-      margin-top: 8px;
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
     }
 
-    footer {
-      margin-top: 28px;
-      text-align: center;
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      text-decoration: none;
       font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      color: var(--muted);
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(15, 23, 42, 0.05);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .avatar-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: var(--blue);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 14px;
       color: var(--muted);
     }
 
-    @media (max-width: 760px) {
-      .bento-grid {
+    .hero-copy {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #334155;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tag {
+      font-size: 13px;
+      font-weight: 500;
+      color: #263142;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 13px;
+    }
+
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quick-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .quick-link:hover {
+      transform: translateY(-2px);
+      background: var(--blue-soft);
+      border-color: rgba(37, 99, 235, 0.25);
+    }
+
+    .quick-link.featured {
+      background: rgba(37, 99, 235, 0.06);
+      border-color: rgba(37, 99, 235, 0.2);
+    }
+
+    .arrow {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 720px) {
+      .grid {
         grid-template-columns: 1fr;
-      }
-      .span-2 {
-        grid-column: span 1;
       }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="hero">
-      <div class="hero-badge">EASON.DATE</div>
-      <h1>嗨，我是 Eason</h1>
-      <p class="hero-sub">
-        這裡是我的個人小站，隨手記錄日常、照片、折騰的小玩意與各種突發奇想。
+  <div class="wrap">
+    <nav class="topbar" aria-label="主導覽">
+      <a class="brand-pill" href="./index.html">
+        <span class="dot"></span>
+        <span>eason.date</span>
+      </a>
+      <div class="nav-actions">
+        <a class="nav-btn active" href="./index.html">主頁</a>
+        <a class="nav-btn" href="./catch.html">奶茶挑戰</a>
+      </div>
+    </nav>
+
+    <section class="hero-card">
+      <div class="hero-top">
+        <div class="avatar-badge">E</div>
+        <div>
+          <h1>Eason</h1>
+          <p class="subtitle">Hong Kong · 探索、記錄與折騰的個人空間</p>
+        </div>
+      </div>
+      <p class="hero-copy">
+        歡迎來到我的個人網站。這裡放著我平時感興趣的事物、隨手做的實驗小頁，還有拿來跟朋友約喝奶茶的互動小玩具。
       </p>
-    </header>
+    </section>
 
-    <main class="bento-grid">
-      <!-- 重點入口：我和朋友的照片 -->
-      <a href="./friends.html" class="card card-link span-2" aria-label="我和朋友的照片">
-        <div>
-          <div class="card-tag">FRIENDS &amp; MOMENTS</div>
-          <h2 class="card-title">我和朋友的照片</h2>
-          <p class="card-desc">
-            點進來翻看日常抓拍、出遊和聚在一起的瞬間，支援點開大圖瀏覽。
-          </p>
-        </div>
-        <div class="card-footer">
-          <span>進入相簿</span>
-          <span>→</span>
-        </div>
-      </a>
-
-      <!-- 奶茶挑戰入口（若不需要可整張刪掉） -->
-      <a href="./catch.html" class="card card-link" aria-label="奶茶挑戰">
-        <div>
-          <div class="card-tag">MINI CHALLENGE</div>
-          <h2 class="card-title">奶茶挑戰</h2>
-          <p class="card-desc">
-            來試試看能不能順利通關，看看最後會拿到什麼結果。
-          </p>
-        </div>
-        <div class="card-footer">
-          <span>開始挑戰</span>
-          <span>→</span>
-        </div>
-      </a>
-
-      <!-- 關於我 / 狀態卡片 -->
-      <section class="card span-2">
-        <div>
-          <div class="card-tag">ABOUT ME</div>
-          <h2 class="card-title">日常與興趣</h2>
-          <p class="card-desc">
-            喜歡跑步、拍微距、折騰小工具與 smart home，也喜歡把有趣的片段留存下來。這裡的內容會不定期在手機上直接更新。
-          </p>
-          <div>
-            <span class="pill">跑步 / 體能</span>
-            <span class="pill">攝影 / 觀察</span>
-            <span class="pill">折騰 / 實驗</span>
-          </div>
+    <div class="grid">
+      <section class="panel">
+        <h2 class="panel-title">日常與興趣</h2>
+        <div class="tags">
+          <span class="tag">🏃 跑步 &amp; 游泳</span>
+          <span class="tag">🔬 科學與生物觀察</span>
+          <span class="tag">📷 微距攝影</span>
+          <span class="tag">🎣 海岸垂釣</span>
+          <span class="tag">🔧 硬件與智能家居</span>
+          <span class="tag">🎵 音樂 &amp; 閱讀</span>
         </div>
       </section>
 
-      <!-- 最新動態卡片 -->
-      <section class="card">
-        <div>
-          <div class="card-tag">LATEST NOTE</div>
-          <h2 class="card-title">近期一句話</h2>
-          <p class="card-desc">
-            網站已經接上自動部署，以後想改什麼字或補照片，掏出手機就能搞定。
-          </p>
-        </div>
-        <div class="card-footer">
-          <span style="color: var(--muted); font-weight: 500;">持續更新中</span>
+      <section class="panel">
+        <h2 class="panel-title">快速入口</h2>
+        <div class="links">
+          <a class="quick-link featured" href="./friends.html">
+            <span>📷 我和朋友的照片</span>
+            <span class="arrow">→</span>
+          </a>
+          <a class="quick-link" href="./catch.html">
+            <span>🧋 找 Eason 喝奶茶</span>
+            <span class="arrow">→</span>
+          </a>
+          <a class="quick-link" href="mailto:eason@eason.date">
+            <span>✉️ 寄信聯絡</span>
+            <span class="arrow">↗</span>
+          </a>
         </div>
       </section>
-    </main>
+    </div>
 
     <footer>
-      © <span id="year"></span> Eason · Powered by GitHub &amp; Cloudflare
+      eason.date · Built cleanly on Cloudflare
     </footer>
   </div>
-
-  <script>
-    document.getElementById("year").textContent = new Date().getFullYear();
-  </script>
 </body>
 </html>
