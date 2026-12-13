@@ -2,33 +2,52 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>小遊戲 · Eason</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小遊戲大廳 · Eason</title>
   <style>
     :root {
       --bg: #f3f5f8;
       --surface: #ffffff;
+      --surface-2: #eef2f7;
       --text: #18202c;
       --muted: #5c6678;
-      --line: rgba(24, 32, 44, 0.08);
-      --blue: #2563eb;
-      --blue-soft: rgba(37, 99, 235, 0.1);
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --border: rgba(24, 32, 44, 0.09);
+      --success: #16a34a;
+      --danger: #ef4444;
       --shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
-      --radius: 20px;
+      --radius: 22px;
     }
 
-    * { box-sizing: border-box; }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c0f14;
+        --surface: #151a22;
+        --surface-2: #1e2530;
+        --text: #f3f4f6;
+        --muted: #9aa4b2;
+        --accent: #3b82f6;
+        --accent-soft: rgba(59, 130, 246, 0.18);
+        --border: rgba(255, 255, 255, 0.09);
+        --success: #22c55e;
+        --danger: #f87171;
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      margin: 0;
-      min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 20px 14px 60px;
+      min-height: 100vh;
+      padding: 20px 14px 64px;
+      line-height: 1.5;
     }
 
-    .wrap { max-width: 960px; margin: 0 auto; }
+    .wrap { max-width: 1040px; margin: 0 auto; }
 
     .topbar {
       display: flex;
@@ -36,157 +55,147 @@
       justify-content: space-between;
       gap: 12px;
       background: var(--surface);
-      border: 1px solid var(--line);
+      border: 1px solid var(--border);
       border-radius: 999px;
       padding: 8px 14px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      box-shadow: var(--shadow);
       margin-bottom: 18px;
+      flex-wrap: wrap;
     }
 
-    .back-link {
+    .brand-link {
       text-decoration: none;
       color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 13.5px;
+      font-weight: 700;
       padding: 6px 12px;
       border-radius: 999px;
-      background: #f8fafc;
-      border: 1px solid var(--line);
+      background: var(--surface-2);
     }
 
-    .page-title { margin: 0; font-size: 18px; padding-right: 8px; }
+    .page-title { font-size: 17px; font-weight: 800; padding-right: 8px; }
 
     .game-tabs {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: 16px;
     }
 
-    .tab-btn {
+    .game-tab {
+      border: 1px solid var(--border);
       background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 12px 14px;
-      font-size: 14px;
-      font-weight: 700;
       color: var(--text);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
       cursor: pointer;
       box-shadow: var(--shadow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
       transition: all 0.16s ease;
     }
 
-    .tab-btn:hover { transform: translateY(-2px); }
-
-    .tab-btn.active {
-      background: var(--blue);
+    .game-tab.active {
+      background: var(--accent);
       color: #ffffff;
-      border-color: var(--blue);
+      border-color: var(--accent);
     }
 
-    .stage-card {
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
       background: var(--surface);
-      border: 1px solid var(--line);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px;
       box-shadow: var(--shadow);
     }
 
-    .game-header {
+    .game-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
-    .game-title { margin: 0; font-size: 18px; }
-    .game-desc { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .game-name { font-size: 20px; font-weight: 800; }
 
-    .hud {
+    .stats-row {
       display: flex;
-      align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
     .pill-stat {
-      background: #f8fafc;
-      border: 1px solid var(--line);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 13px;
+      padding: 5px 12px;
+      font-size: 12.5px;
       font-weight: 700;
     }
 
-    .action-btn {
+    .btn {
       border: none;
       border-radius: 12px;
-      background: var(--blue);
+      background: var(--accent);
       color: #ffffff;
       font-size: 13px;
       font-weight: 700;
       padding: 8px 14px;
       cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease;
     }
 
-    .action-btn.secondary {
-      background: #e2e8f0;
-      color: #1e293b;
+    .btn:hover { opacity: 0.92; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+    .help-text {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 12px;
     }
 
-    .canvas-wrap {
+    .stage-box {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
       display: flex;
+      flex-direction: column;
+      align-items: center;
       justify-content: center;
+      min-height: 360px;
+    }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+      border-radius: 14px;
       background: #0f172a;
-      border-radius: 16px;
-      overflow: hidden;
       touch-action: none;
     }
 
-    canvas { display: block; max-width: 100%; height: auto; }
-
-    /* 打地鼠樣式 */
-    .mole-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      max-width: 460px;
-      margin: 0 auto;
-    }
-
-    .hole {
-      aspect-ratio: 1 / 1;
-      background: #e2e8f0;
-      border-radius: 18px;
-      border: 2px solid rgba(15, 23, 42, 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 40px;
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.1s ease, background 0.15s ease;
-    }
-
-    .hole.up {
-      background: #dbeafe;
-      border-color: #3b82f6;
-      transform: scale(1.03);
-    }
-
-    /* 2048 樣式 */
+    /* 2048 */
     .g2048-board {
       width: 100%;
-      max-width: 380px;
+      max-width: 340px;
       aspect-ratio: 1 / 1;
-      margin: 0 auto;
-      background: #cbd5e1;
+      background: #334155;
       border-radius: 16px;
       padding: 10px;
       display: grid;
@@ -196,157 +205,115 @@
     }
 
     .tile-2048 {
-      background: #f1f5f9;
       border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
-      font-weight: 800;
-      color: #1e293b;
-      user-select: none;
     }
 
-    .t-2 { background: #eff6ff; }
-    .t-4 { background: #dbeafe; }
-    .t-8 { background: #bfdbfe; color: #1e3a8a; }
-    .t-16 { background: #93c5fd; color: #172554; }
-    .t-32 { background: #60a5fa; color: #ffffff; }
-    .t-64 { background: #3b82f6; color: #ffffff; }
-    .t-128 { background: #f59e0b; color: #ffffff; font-size: 20px; }
-    .t-256 { background: #ea580c; color: #ffffff; font-size: 20px; }
-    .t-512 { background: #dc2626; color: #ffffff; font-size: 20px; }
-    .t-1024, .t-2048 { background: #7c3aed; color: #ffffff; font-size: 18px; }
+    /* Whack-a-Emoji */
+    .mole-grid {
+      width: 100%;
+      max-width: 340px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .mole-hole {
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease;
+    }
+
+    .mole-hole:active { transform: scale(0.94); }
 
     .dpad {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
       gap: 6px;
-      margin-top: 14px;
+      justify-content: center;
     }
 
-    .dpad-row { display: flex; gap: 6px; }
-
-    .dpad-btn {
-      width: 48px;
-      height: 42px;
+    .dpad button {
+      height: 40px;
       border-radius: 10px;
-      border: 1px solid var(--line);
-      background: #f8fafc;
-      font-size: 16px;
-      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 800;
       cursor: pointer;
     }
 
-    /* 排行榜區塊 */
-    .board-card {
-      margin-top: 16px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      box-shadow: var(--shadow);
-    }
-
-    .board-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .board-title { margin: 0; font-size: 16px; }
-    .board-sub { font-size: 12px; color: var(--muted); }
-
     .score-submit-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(37, 99, 235, 0.25);
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
       align-items: center;
-      background: #f8fafc;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
     }
 
     .name-input {
       flex: 1;
-      min-width: 140px;
+      min-width: 150px;
       padding: 8px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(24, 32, 44, 0.16);
-      font-size: 14px;
-      background: #ffffff;
+      border: 1px solid var(--border);
+      background: var(--surface);
       color: var(--text);
+      font-size: 13.5px;
     }
+
+    .rank-title { font-size: 16px; font-weight: 800; margin-bottom: 10px; }
 
     .rank-list {
       list-style: none;
-      margin: 0;
-      padding: 0;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
     .rank-item {
-      display: flex;
+      display: grid;
+      grid-template-columns: 42px 1fr auto auto;
+      gap: 8px;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: #f8fafc;
-      border: 1px solid var(--line);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       font-size: 13px;
     }
 
-    .rank-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
+    .rank-pos { font-weight: 800; }
+    .rank-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rank-score { font-weight: 800; color: var(--accent); }
+    .rank-time { font-size: 11.5px; color: var(--muted); }
 
-    .rank-medal {
-      font-weight: 800;
-      min-width: 26px;
-      color: var(--blue);
-    }
-
-    .rank-player {
-      font-weight: 700;
-      color: var(--text);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .rank-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-shrink: 0;
-    }
-
-    .rank-time {
-      font-size: 12px;
+    .rank-empty {
+      text-align: center;
       color: var(--muted);
-    }
-
-    .rank-pts {
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .empty-rank {
       font-size: 13px;
-      color: var(--muted);
-      padding: 8px 2px;
+      padding: 20px 10px;
+      background: var(--surface-2);
+      border-radius: 14px;
     }
 
     .hidden { display: none !important; }
@@ -354,240 +321,146 @@
 </head>
 <body>
   <div class="wrap">
-    <nav class="topbar" aria-label="遊戲導覽">
-      <a class="back-link" href="./index.html">← 回主頁</a>
-      <h1 class="page-title">小遊戲大廳</h1>
+    <nav class="topbar">
+      <a class="brand-link" href="./index.html">← 回主頁</a>
+      <span class="page-title">🎮 小遊戲大廳</span>
     </nav>
 
-    <div class="game-tabs" role="tablist">
-      <button class="tab-btn active" type="button" onclick="switchGame('pong', this)">🏓 表情包乒乓球</button>
-      <button class="tab-btn" type="button" onclick="switchGame('mole', this)">🔨 打表情包</button>
-      <button class="tab-btn" type="button" onclick="switchGame('2048', this)">🔢 2048</button>
-      <button class="tab-btn" type="button" onclick="switchGame('snake', this)">🐍 貪食蛇</button>
+    <div class="game-tabs" role="tablist" aria-label="遊戲選擇">
+      <button class="game-tab active" data-game="pong" onclick="selectGame('pong')">🏓 表情包乒乓球</button>
+      <button class="game-tab" data-game="mole" onclick="selectGame('mole')">🤪 打表情包</button>
+      <button class="game-tab" data-game="2048" onclick="selectGame('2048')">🔢 2048</button>
+      <button class="game-tab" data-game="snake" onclick="selectGame('snake')">🐍 貪食蛇</button>
+      <button class="game-tab" data-game="dodge" onclick="selectGame('dodge')">⚡ 閃避大挑戰</button>
     </div>
 
-    <!-- 1. 表情包乒乓球 -->
-    <section id="panel-pong" class="stage-card">
-      <div class="game-header">
-        <div>
-          <h2 class="game-title">🏓 表情包乒乓球</h2>
-          <p class="game-desc">滑鼠移動、手指滑動或左右方向鍵接住表情包球，別讓它掉下去！</p>
+    <div class="main-grid">
+      <section class="card">
+        <div class="game-head">
+          <h1 id="current-game-title" class="game-name">表情包乒乓球</h1>
+          <div class="stats-row">
+            <span id="live-score" class="pill-stat">得分：0</span>
+            <button class="btn" type="button" onclick="restartCurrentGame()">重新開始</button>
+          </div>
         </div>
-        <div class="hud">
-          <span id="pong-score" class="pill-stat">分數: 0</span>
-          <span id="pong-best" class="pill-stat">最高: 0</span>
-          <button class="action-btn" type="button" onclick="resetPong()">重新開始</button>
-        </div>
-      </div>
-      <div class="canvas-wrap">
-        <canvas id="pong-canvas" width="480" height="360"></canvas>
-      </div>
-    </section>
+        <p id="game-help" class="help-text">左右移動接球（支援 ← → / A D / 滑鼠 / 觸控），擊球會加速並換 Emoji！</p>
 
-    <!-- 2. 打表情包（打地鼠） -->
-    <section id="panel-mole" class="stage-card hidden">
-      <div class="game-header">
-        <div>
-          <h2 class="game-title">🔨 打表情包</h2>
-          <p class="game-desc">30 秒限時狂點冒出來的表情包，點到炸彈 💣 會扣分！</p>
+        <div id="stage-canvas-wrap" class="stage-box">
+          <canvas id="gameCanvas" width="460" height="340"></canvas>
         </div>
-        <div class="hud">
-          <span id="mole-score" class="pill-stat">分數: 0</span>
-          <span id="mole-time" class="pill-stat">時間: 30s</span>
-          <button class="action-btn" type="button" onclick="startMole()">開始一局</button>
-        </div>
-      </div>
-      <div id="mole-grid" class="mole-grid"></div>
-    </section>
 
-    <!-- 3. 2048 -->
-    <section id="panel-2048" class="stage-card hidden">
-      <div class="game-header">
-        <div>
-          <h2 class="game-title">🔢 2048</h2>
-          <p class="game-desc">上下左右滑動或按方向鍵合併相同數字，隨時可把目前分數登記上榜！</p>
+        <div id="stage-mole-wrap" class="stage-box hidden">
+          <div id="moleGrid" class="mole-grid"></div>
         </div>
-        <div class="hud">
-          <span id="g2048-score" class="pill-stat">分數: 0</span>
-          <button class="action-btn secondary" type="button" onclick="prepareSubmitScore('2048', score2048)">登記分數</button>
-          <button class="action-btn" type="button" onclick="init2048()">新的一局</button>
-        </div>
-      </div>
-      <div id="g2048-board" class="g2048-board"></div>
-      <div class="dpad">
-        <div class="dpad-row">
-          <button class="dpad-btn" type="button" onclick="move2048('up')">↑</button>
-        </div>
-        <div class="dpad-row">
-          <button class="dpad-btn" type="button" onclick="move2048('left')">←</button>
-          <button class="dpad-btn" type="button" onclick="move2048('down')">↓</button>
-          <button class="dpad-btn" type="button" onclick="move2048('right')">→</button>
-        </div>
-      </div>
-    </section>
 
-    <!-- 4. 貪食蛇 -->
-    <section id="panel-snake" class="stage-card hidden">
-      <div class="game-header">
-        <div>
-          <h2 class="game-title">🐍 貪食蛇</h2>
-          <p class="game-desc">吃掉 🍎 變長，用方向鍵或下方按鍵轉向，別撞牆或撞到自己。</p>
+        <div id="stage-2048-wrap" class="stage-box hidden">
+          <div id="board2048" class="g2048-board"></div>
+          <div class="dpad">
+            <span></span>
+            <button type="button" onclick="handle2048Dir('up')">↑</button>
+            <span></span>
+            <button type="button" onclick="handle2048Dir('left')">←</button>
+            <button type="button" onclick="handle2048Dir('down')">↓</button>
+            <button type="button" onclick="handle2048Dir('right')">→</button>
+          </div>
         </div>
-        <div class="hud">
-          <span id="snake-score" class="pill-stat">分數: 0</span>
-          <button class="action-btn" type="button" onclick="resetSnake()">重新開始</button>
-        </div>
-      </div>
-      <div class="canvas-wrap">
-        <canvas id="snake-canvas" width="400" height="400"></canvas>
-      </div>
-      <div class="dpad">
-        <div class="dpad-row">
-          <button class="dpad-btn" type="button" onclick="setSnakeDir(0, -1)">↑</button>
-        </div>
-        <div class="dpad-row">
-          <button class="dpad-btn" type="button" onclick="setSnakeDir(-1, 0)">←</button>
-          <button class="dpad-btn" type="button" onclick="setSnakeDir(0, 1)">↓</button>
-          <button class="dpad-btn" type="button" onclick="setSnakeDir(1, 0)">→</button>
-        </div>
-      </div>
-    </section>
 
-    <!-- 排行榜與填寫名字 -->
-    <section class="board-card" aria-live="polite">
-      <div class="board-head">
-        <h2 id="board-title" class="board-title">🏆 表情包乒乓球 · 最高分榜</h2>
-        <span class="board-sub">跨裝置共用雲端榜（顯示玩家、分數與時間）</span>
-      </div>
+        <div id="submit-box" class="score-submit-box hidden">
+          <span id="pending-score-label" class="pill-stat">本局得分：0</span>
+          <input id="player-name-input" class="name-input" type="text" maxlength="20" placeholder="輸入你的名字（可留空）" />
+          <button id="submit-score-btn" class="btn" type="button" onclick="confirmSubmitScore()">送出上榜</button>
+          <button class="btn secondary" type="button" onclick="cancelSubmitScore()">略過</button>
+        </div>
+      </section>
 
-      <div id="submit-box" class="score-submit-box hidden">
-        <span id="pending-score-label" class="pill-stat">本局得分: 0</span>
-        <input id="player-name-input" class="name-input" type="text" maxlength="20" placeholder="輸入你的名字或暱稱..." />
-        <button id="submit-score-btn" class="action-btn" type="button" onclick="confirmSubmitScore()">送出上榜</button>
-        <button class="action-btn secondary" type="button" onclick="cancelSubmitScore()">略過</button>
-      </div>
-
-      <ul id="rank-list" class="rank-list"></ul>
-    </section>
+      <aside class="card">
+        <h2 id="rank-heading" class="rank-title">🏆 表情包乒乓球 排行榜</h2>
+        <ul id="rank-list" class="rank-list"></ul>
+      </aside>
+    </div>
   </div>
 
   <script>
-    const SUPABASE_URL = "https://kqcwjyinlagqjfmmsgtv.supabase.co/rest/v1/"
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_KHtzmDO7Fb_xLNP6tw_yqQ_3tvz0EAb";
+    const SUPABASE_URL = "https://kqcwjyinlagqjfmsgtv.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_KHtzmD07Fb_xLNP6tw_yqQ_3tvz0EAb";
+    const LEADERBOARD_ENDPOINT = `${SUPABASE_URL}/rest/v1/leaderboard`;
 
     const GAME_META = {
-      pong: { label: "表情包乒乓球" },
-      mole: { label: "打表情包" },
-      "2048": { label: "2048" },
-      snake: { label: "貪食蛇" }
+      pong: {
+        label: "表情包乒乓球",
+        help: "支援 ← → / A D / 滑鼠 / 觸控移動球拍，每次擊球加速並切換表情包！"
+      },
+      mole: {
+        label: "打表情包",
+        help: "30 秒限時狂點冒出來的表情包！點中 +10 分，點到炸彈 💣 -10 分。"
+      },
+      "2048": {
+        label: "2048",
+        help: "使用方向鍵、滑動或下方按鈕合併相同數字，挑戰更高分！"
+      },
+      snake: {
+        label: "貪食蛇",
+        help: "使用方向鍵或 WASD 控制蛇移動，吃到食物 +10 分，撞牆或撞到自己結束。"
+      },
+      dodge: {
+        label: "閃避大挑戰",
+        help: "左右閃躲掉落的 🪨，吃 ⭐ +15 分，撐越久分數越高！"
+      }
     };
 
     let activeGame = "pong";
-    let pendingSubmission = null; // { game, score }
+    let pendingSubmission = null;
     let isSubmitting = false;
+
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const liveScoreEl = document.getElementById("live-score");
+    const keysPressed = new Set();
+
+    let animFrameId = null;
+    let gameIntervalId = null;
+    let gameTimeoutId = null;
 
     function formatNow() {
       const d = new Date();
-      const pad = (n) => String(n).padStart(2, "0");
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      const p = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
     }
 
-    async function fetchCloudBoard(game) {
-      const url = `${SUPABASE_URL}/rest/v1/leaderboard?game=eq.${encodeURIComponent(game)}&select=player_name,score,played_at&order=score.desc,created_at.desc&limit=10`;
-      const res = await fetch(url, {
-        headers: {
-          apikey: SUPABASE_PUBLISHABLE_KEY,
-          Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
-        }
-      });
-      if (!res.ok) throw new Error("讀取雲端排行榜失敗");
-      const rows = await res.json();
-      return Array.isArray(rows)
-        ? rows.map((r) => ({ name: r.player_name, score: r.score, time: r.played_at }))
-        : [];
-    }
-
-    async function insertCloudBoard(game, entry) {
-      const url = `${SUPABASE_URL}/rest/v1/leaderboard`;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: {
-          apikey: SUPABASE_PUBLISHABLE_KEY,
-          Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-          "Content-Type": "application/json",
-          Prefer: "return=minimal"
-        },
-        body: JSON.stringify({
-          game,
-          player_name: entry.name,
-          score: entry.score,
-          played_at: entry.time
-        })
-      });
-      if (!res.ok) throw new Error("寫入雲端排行榜失敗");
-    }
-
-    async function renderLeaderboard() {
-      const meta = GAME_META[activeGame];
-      document.getElementById("board-title").textContent = `🏆 ${meta.label} · 最高分榜`;
-
-      const submitBox = document.getElementById("submit-box");
-      if (pendingSubmission && pendingSubmission.game === activeGame) {
-        submitBox.classList.remove("hidden");
-        document.getElementById("pending-score-label").textContent = `本局得分: ${pendingSubmission.score}`;
-      } else {
-        submitBox.classList.add("hidden");
-      }
-
-      const ul = document.getElementById("rank-list");
-      ul.innerHTML = '<li class="empty-rank">正在讀取雲端排行榜...</li>';
-
-      try {
-        const list = await fetchCloudBoard(activeGame);
-        ul.innerHTML = "";
-
-        if (!list.length) {
-          ul.innerHTML = '<li class="empty-rank">還沒有紀錄，玩完一局填寫名字就能上榜！</li>';
-          return;
-        }
-
-        list.forEach((row, idx) => {
-          const li = document.createElement("li");
-          li.className = "rank-item";
-          const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
-          li.innerHTML = `
-            <div class="rank-left">
-              <span class="rank-medal">${medal}</span>
-              <span class="rank-player">${escapeHtml(row.name)}</span>
-            </div>
-            <div class="rank-right">
-              <span class="rank-time">${escapeHtml(row.time)}</span>
-              <span class="rank-pts">${row.score} 分</span>
-            </div>
-          `;
-          ul.appendChild(li);
-        });
-      } catch {
-        ul.innerHTML = '<li class="empty-rank">雲端排行榜暫時無法連線，請確認金鑰與資料表是否已建立。</li>';
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str)
+    function escapeHtml(s) {
+      return String(s)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
 
-    function prepareSubmitScore(game, score) {
-      if (score <= 0) return;
-      pendingSubmission = { game, score };
-      const savedName = localStorage.getItem("eason_last_player_name") || "";
+    function setLiveScore(val) {
+      liveScoreEl.textContent = `得分：${val}`;
+    }
+
+    function clearTimers() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      if (gameIntervalId) clearInterval(gameIntervalId);
+      if (gameTimeoutId) clearTimeout(gameTimeoutId);
+      animFrameId = null;
+      gameIntervalId = null;
+      gameTimeoutId = null;
+    }
+
+    function promptSubmitScore(gameKey, score) {
+      const finalScore = Math.max(0, Math.round(Number(score) || 0));
+      pendingSubmission = { game: gameKey, score: finalScore };
+      document.getElementById("pending-score-label").textContent = `本局得分：${finalScore}`;
       const input = document.getElementById("player-name-input");
-      input.value = savedName;
-      renderLeaderboard();
-      input.focus();
+      const saved = localStorage.getItem("eason_player_name") || "";
+      if (saved && !input.value) input.value = saved;
+      document.getElementById("submit-box").classList.remove("hidden");
+    }
+
+    function cancelSubmitScore() {
+      pendingSubmission = null;
+      document.getElementById("submit-box").classList.add("hidden");
     }
 
     async function confirmSubmitScore() {
@@ -595,281 +468,377 @@
       const input = document.getElementById("player-name-input");
       const btn = document.getElementById("submit-score-btn");
       const name = (input.value || "").trim() || "匿名玩家";
-      localStorage.setItem("eason_last_player_name", name);
+      localStorage.setItem("eason_player_name", name);
 
       isSubmitting = true;
       btn.disabled = true;
-      btn.textContent = "送出中...";
 
       try {
-        const { game, score } = pendingSubmission;
-        await insertCloudBoard(game, {
-          name,
-          score,
-          time: formatNow()
+        const res = await fetch(LEADERBOARD_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+            "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+            "Content-Type": "application/json",
+            "Prefer": "return=representation"
+          },
+          body: JSON.stringify({
+            game: pendingSubmission.game,
+            player_name: name,
+            score: pendingSubmission.score,
+            played_at: formatNow()
+          })
         });
-        pendingSubmission = null;
-        await renderLeaderboard();
-      } catch {
-        alert("送出失敗，請檢查 Supabase 金鑰或資料表權限後再試一次。");
+        if (!res.ok) throw new Error(await res.text());
+        const targetGame = pendingSubmission.game;
+        cancelSubmitScore();
+        input.value = "";
+        await loadLeaderboard(targetGame);
+      } catch (err) {
+        alert("送出分數失敗，請確認 Supabase 設定後再試一次。");
+        console.error(err);
       } finally {
         isSubmitting = false;
         btn.disabled = false;
-        btn.textContent = "送出上榜";
       }
     }
 
-    function cancelSubmitScore() {
-      pendingSubmission = null;
-      renderLeaderboard();
+    async function loadLeaderboard(gameKey = activeGame) {
+      const listEl = document.getElementById("rank-list");
+      const headingEl = document.getElementById("rank-heading");
+      headingEl.textContent = `🏆 ${GAME_META[gameKey].label} 排行榜`;
+      listEl.innerHTML = `<li class="rank-empty">正在載入排行榜...</li>`;
+
+      try {
+        const url =
+          `${LEADERBOARD_ENDPOINT}?select=id,game,player_name,score,played_at` +
+          `&game=eq.${encodeURIComponent(gameKey)}` +
+          `&order=score.desc,created_at.asc&limit=10`;
+        const res = await fetch(url, {
+          headers: {
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+            "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+          }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+          listEl.innerHTML = `<li class="rank-empty">目前還沒有紀錄，快來搶下第一名！</li>`;
+          return;
+        }
+
+        listEl.innerHTML = rows.map((r, i) => {
+          const badge = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`;
+          return `
+            <li class="rank-item">
+              <span class="rank-pos">${badge}</span>
+              <span class="rank-name">${escapeHtml(r.player_name)}</span>
+              <span class="rank-score">${r.score} 分</span>
+              <span class="rank-time">${escapeHtml(r.played_at || "")}</span>
+            </li>
+          `;
+        }).join("");
+      } catch (err) {
+        listEl.innerHTML = `<li class="rank-empty">暫時無法讀取排行榜，請稍後再試。</li>`;
+        console.error(err);
+      }
     }
 
-    function switchGame(name, btnEl) {
-      activeGame = name;
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
+    function selectGame(gameKey) {
+      if (!GAME_META[gameKey]) return;
+      activeGame = gameKey;
+      cancelSubmitScore();
 
-      ["pong", "mole", "2048", "snake"].forEach((id) => {
-        document.getElementById(`panel-${id}`).classList.toggle("hidden", id !== name);
+      document.querySelectorAll(".game-tab").forEach((b) => {
+        b.classList.toggle("active", b.dataset.game === gameKey);
       });
-      renderLeaderboard();
+
+      document.getElementById("current-game-title").textContent = GAME_META[gameKey].label;
+      document.getElementById("game-help").textContent = GAME_META[gameKey].help;
+
+      document.getElementById("stage-canvas-wrap").classList.toggle("hidden", !["pong", "snake", "dodge"].includes(gameKey));
+      document.getElementById("stage-mole-wrap").classList.toggle("hidden", gameKey !== "mole");
+      document.getElementById("stage-2048-wrap").classList.toggle("hidden", gameKey !== "2048");
+
+      loadLeaderboard(gameKey);
+      restartCurrentGame();
     }
 
-    /* ================= 1. 表情包乒乓球 ================= */
-    const pongCanvas = document.getElementById("pong-canvas");
-    const pongCtx = pongCanvas.getContext("2d");
-    const EMOJI_BALLS = ["😂", "😭", "🤡", "😎", "🥺", "🗿", "🔥"];
-    let pongScore = 0;
-    let pongBest = Number(localStorage.getItem("eason_pong_best") || 0);
-    let pongOver = false;
-    let pongSubmittedThisRound = false;
-    let paddle = { w: 96, h: 14, x: pongCanvas.width / 2 - 48, y: pongCanvas.height - 28 };
-    let ball = { x: 240, y: 80, vx: 3.2, vy: 3.4, emoji: "😂" };
+    function restartCurrentGame() {
+      clearTimers();
+      cancelSubmitScore();
+      setLiveScore(0);
 
-    function updatePongHud() {
-      document.getElementById("pong-score").textContent = `分數: ${pongScore}`;
-      document.getElementById("pong-best").textContent = `最高: ${pongBest}`;
+      if (activeGame === "pong") startPong();
+      else if (activeGame === "mole") startMole();
+      else if (activeGame === "2048") start2048();
+      else if (activeGame === "snake") startSnake();
+      else if (activeGame === "dodge") startDodge();
     }
 
-    function resetPong() {
-      pongScore = 0;
-      pongOver = false;
-      pongSubmittedThisRound = false;
-      paddle.x = pongCanvas.width / 2 - paddle.w / 2;
-      ball = {
-        x: 120 + Math.random() * 240,
-        y: 60,
-        vx: (Math.random() > 0.5 ? 1 : -1) * (3 + Math.random()),
-        vy: 3.4,
-        emoji: EMOJI_BALLS[Math.floor(Math.random() * EMOJI_BALLS.length)]
+    /* ================= 1. 表情包乒乓球（防卡牆 + 加速 + 豐富 Emoji） ================= */
+    const PONG_BALLS = ["🧋", "⚽", "🏀", "🎾", "🏐", "🎱", "🍓", "🔥", "💫", "🐸"];
+    const PONG_PLAYER_PADDLES = ["😎", "🤓", "🥳", "🐱", "🐶", "🦄", "👑"];
+    const PONG_AI_PADDLES = ["🤖", "👾", "👻", "🤡", "🦖", "🐙"];
+
+    function startPong() {
+      const W = canvas.width = 460;
+      const H = canvas.height = 340;
+      const paddleW = 86;
+      const paddleH = 14;
+      const ballR = 14;
+
+      let score = 0;
+      let over = false;
+      let ballIdx = 0;
+      let pIdx = 0;
+      let aiIdx = 0;
+
+      let playerX = (W - paddleW) / 2;
+      const playerY = H - 28;
+      let aiX = (W - paddleW) / 2;
+      const aiY = 14;
+
+      let ballX = W / 2;
+      let ballY = H / 2;
+      let speed = 5.4; // 提高起始球速
+      let angle = (Math.random() > 0.5 ? 1 : -1) * (0.45 + Math.random() * 0.45);
+      let vx = Math.sin(angle) * speed;
+      let vy = (Math.random() > 0.5 ? 1 : -1) * Math.cos(angle) * speed;
+
+      function normalizeVelocity(minVyRatio = 0.42) {
+        const mag = Math.hypot(vx, vy) || 1;
+        let nx = vx / mag;
+        let ny = vy / mag;
+        if (Math.abs(ny) < minVyRatio) {
+          const signY = ny >= 0 ? 1 : -1;
+          ny = signY * minVyRatio;
+          const signX = nx >= 0 ? 1 : -1;
+          nx = signX * Math.sqrt(Math.max(0.05, 1 - ny * ny));
+        }
+        vx = nx * speed;
+        vy = ny * speed;
+      }
+      normalizeVelocity();
+
+      function movePlayerTo(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = W / rect.width;
+        const relX = (clientX - rect.left) * scaleX;
+        playerX = Math.max(0, Math.min(W - paddleW, relX - paddleW / 2));
+      }
+
+      canvas.onmousemove = (e) => movePlayerTo(e.clientX);
+      canvas.ontouchmove = (e) => {
+        if (e.touches && e.touches[0]) movePlayerTo(e.touches[0].clientX);
       };
-      updatePongHud();
-    }
 
-    function movePaddleToClientX(clientX) {
-      const rect = pongCanvas.getBoundingClientRect();
-      const scaleX = pongCanvas.width / rect.width;
-      const relX = (clientX - rect.left) * scaleX;
-      paddle.x = Math.max(0, Math.min(pongCanvas.width - paddle.w, relX - paddle.w / 2));
-    }
+      function loop() {
+        if (over) return;
 
-    pongCanvas.addEventListener("mousemove", (e) => movePaddleToClientX(e.clientX));
-    pongCanvas.addEventListener("touchmove", (e) => {
-      if (e.touches[0]) movePaddleToClientX(e.touches[0].clientX);
-    }, { passive: true });
+        const keySpeed = 8.5;
+        if (keysPressed.has("ArrowLeft") || keysPressed.has("KeyA")) playerX -= keySpeed;
+        if (keysPressed.has("ArrowRight") || keysPressed.has("KeyD")) playerX += keySpeed;
+        playerX = Math.max(0, Math.min(W - paddleW, playerX));
 
-    window.addEventListener("keydown", (e) => {
-      if (activeGame === "pong") {
-        if (e.key === "ArrowLeft") paddle.x = Math.max(0, paddle.x - 26);
-        if (e.key === "ArrowRight") paddle.x = Math.min(pongCanvas.width - paddle.w, paddle.x + 26);
-      } else if (activeGame === "2048") {
-        const map = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
-        if (map[e.key]) { e.preventDefault(); move2048(map[e.key]); }
-      } else if (activeGame === "snake") {
-        const smap = {
-          ArrowUp: [0, -1], ArrowDown: [0, 1],
-          ArrowLeft: [-1, 0], ArrowRight: [1, 0]
-        };
-        if (smap[e.key]) { e.preventDefault(); setSnakeDir(...smap[e.key]); }
-      }
-    });
+        // AI 追球
+        const aiCenter = aiX + paddleW / 2;
+        const aiSpeed = Math.min(6.4, 3.6 + score * 0.12);
+        if (aiCenter < ballX - 6) aiX += aiSpeed;
+        else if (aiCenter > ballX + 6) aiX -= aiSpeed;
+        aiX = Math.max(0, Math.min(W - paddleW, aiX));
 
-    function loopPong() {
-      pongCtx.clearRect(0, 0, pongCanvas.width, pongCanvas.height);
+        ballX += vx;
+        ballY += vy;
 
-      pongCtx.strokeStyle = "rgba(148, 163, 184, 0.12)";
-      pongCtx.lineWidth = 1;
-      for (let x = 0; x < pongCanvas.width; x += 32) {
-        pongCtx.beginPath(); pongCtx.moveTo(x, 0); pongCtx.lineTo(x, pongCanvas.height); pongCtx.stroke();
-      }
-      for (let y = 0; y < pongCanvas.height; y += 32) {
-        pongCtx.beginPath(); pongCtx.moveTo(0, y); pongCtx.lineTo(pongCanvas.width, y); pongCtx.stroke();
-      }
+        // 左右牆防卡死：超過邊界直接夾緊並翻轉 vx
+        if (ballX - ballR < 0) {
+          ballX = ballR;
+          vx = Math.abs(vx);
+          ballIdx = (ballIdx + 1) % PONG_BALLS.length;
+        } else if (ballX + ballR > W) {
+          ballX = W - ballR;
+          vx = -Math.abs(vx);
+          ballIdx = (ballIdx + 1) % PONG_BALLS.length;
+        }
 
-      if (!pongOver) {
-        ball.x += ball.vx;
-        ball.y += ball.vy;
-
-        if (ball.x < 18 || ball.x > pongCanvas.width - 18) ball.vx *= -1;
-        if (ball.y < 22) ball.vy = Math.abs(ball.vy);
-
+        // 擊中玩家球拍
         if (
-          ball.vy > 0 &&
-          ball.y + 16 >= paddle.y &&
-          ball.y - 10 <= paddle.y + paddle.h &&
-          ball.x >= paddle.x - 10 &&
-          ball.x <= paddle.x + paddle.w + 10
+          vy > 0 &&
+          ballY + ballR >= playerY &&
+          ballY - ballR <= playerY + paddleH &&
+          ballX + ballR >= playerX &&
+          ballX - ballR <= playerX + paddleW
         ) {
-          pongScore++;
-          if (pongScore > pongBest) {
-            pongBest = pongScore;
-            localStorage.setItem("eason_pong_best", String(pongBest));
-          }
-          updatePongHud();
-          const hitOffset = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
-          const speed = Math.min(8.5, Math.hypot(ball.vx, ball.vy) * 1.05);
-          ball.vx = hitOffset * 4.5;
-          ball.vy = -Math.max(3.2, Math.sqrt(Math.max(9, speed * speed - ball.vx * ball.vx)));
-          ball.emoji = EMOJI_BALLS[Math.floor(Math.random() * EMOJI_BALLS.length)];
+          ballY = playerY - ballR;
+          const hitOffset = ((ballX - (playerX + paddleW / 2)) / (paddleW / 2));
+          speed = Math.min(13.5, speed + 0.55);
+          vx = hitOffset * speed * 0.85;
+          vy = -Math.abs(Math.sqrt(Math.max(4, speed * speed - vx * vx)));
+          normalizeVelocity(0.45);
+
+          score += 1;
+          setLiveScore(score);
+          ballIdx = (ballIdx + 1) % PONG_BALLS.length;
+          pIdx = (pIdx + 1) % PONG_PLAYER_PADDLES.length;
         }
 
-        if (ball.y > pongCanvas.height + 24) {
-          pongOver = true;
-          if (!pongSubmittedThisRound && pongScore > 0) {
-            pongSubmittedThisRound = true;
-            prepareSubmitScore("pong", pongScore);
-          }
+        // 擊中 AI 球拍
+        if (
+          vy < 0 &&
+          ballY - ballR <= aiY + paddleH &&
+          ballY + ballR >= aiY &&
+          ballX + ballR >= aiX &&
+          ballX - ballR <= aiX + paddleW
+        ) {
+          ballY = aiY + paddleH + ballR;
+          const hitOffset = ((ballX - (aiX + paddleW / 2)) / (paddleW / 2));
+          speed = Math.min(13.5, speed + 0.35);
+          vx = hitOffset * speed * 0.85;
+          vy = Math.abs(Math.sqrt(Math.max(4, speed * speed - vx * vx)));
+          normalizeVelocity(0.45);
+
+          ballIdx = (ballIdx + 1) % PONG_BALLS.length;
+          aiIdx = (aiIdx + 1) % PONG_AI_PADDLES.length;
         }
+
+        // 出界判定
+        if (ballY - ballR > H) {
+          over = true;
+          promptSubmitScore("pong", score);
+          return;
+        }
+        if (ballY + ballR < 0) {
+          // AI 漏接加分並重新發球
+          score += 2;
+          setLiveScore(score);
+          ballX = W / 2;
+          ballY = H / 2;
+          speed = Math.min(12, speed + 0.4);
+          vx = (Math.random() > 0.5 ? 1 : -1) * (2.5 + Math.random() * 2.5);
+          vy = speed * 0.85;
+          normalizeVelocity(0.48);
+          ballIdx = (ballIdx + 1) % PONG_BALLS.length;
+        }
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(0, H / 2);
+        ctx.lineTo(W, H / 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 畫球拍與 Emoji
+        ctx.fillStyle = "#3b82f6";
+        ctx.beginPath();
+        ctx.roundRect(aiX, aiY, paddleW, paddleH, 7);
+        ctx.fill();
+        ctx.font = "16px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(PONG_AI_PADDLES[aiIdx], aiX + paddleW / 2, aiY + paddleH / 2 + 1);
+
+        ctx.fillStyle = "#22c55e";
+        ctx.beginPath();
+        ctx.roundRect(playerX, playerY, paddleW, paddleH, 7);
+        ctx.fill();
+        ctx.fillText(PONG_PLAYER_PADDLES[pIdx], playerX + paddleW / 2, playerY + paddleH / 2 + 1);
+
+        ctx.font = "26px sans-serif";
+        ctx.fillText(PONG_BALLS[ballIdx], ballX, ballY);
+
+        animFrameId = requestAnimationFrame(loop);
       }
 
-      pongCtx.font = "30px sans-serif";
-      pongCtx.textAlign = "center";
-      pongCtx.textBaseline = "middle";
-      pongCtx.fillText(ball.emoji, ball.x, ball.y);
-
-      pongCtx.fillStyle = "#3b82f6";
-      pongCtx.beginPath();
-      pongCtx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 8);
-      pongCtx.fill();
-
-      if (pongOver) {
-        pongCtx.fillStyle = "rgba(15, 23, 42, 0.72)";
-        pongCtx.fillRect(0, 0, pongCanvas.width, pongCanvas.height);
-        pongCtx.fillStyle = "#ffffff";
-        pongCtx.font = "bold 24px sans-serif";
-        pongCtx.fillText(`遊戲結束！得分：${pongScore}`, pongCanvas.width / 2, pongCanvas.height / 2 - 14);
-        pongCtx.font = "14px sans-serif";
-        pongCtx.fillStyle = "#cbd5e1";
-        pongCtx.fillText("可在下方填寫名字上榜，或按「重新開始」", pongCanvas.width / 2, pongCanvas.height / 2 + 18);
-      }
-
-      requestAnimationFrame(loopPong);
+      animFrameId = requestAnimationFrame(loop);
     }
-
-    updatePongHud();
-    loopPong();
 
     /* ================= 2. 打表情包 ================= */
-    const moleGrid = document.getElementById("mole-grid");
-    const MOLE_ITEMS = ["🐸", "🐶", "🐱", "🐼", "💣"];
-    let moleScore = 0;
-    let moleLeft = 30;
-    let moleTimer = null;
-    let popTimer = null;
-    let moleActive = false;
-
-    for (let i = 0; i < 9; i++) {
-      const hole = document.createElement("button");
-      hole.type = "button";
-      hole.className = "hole";
-      hole.dataset.kind = "";
-      hole.addEventListener("click", () => {
-        if (!moleActive || !hole.classList.contains("up")) return;
-        if (hole.dataset.kind === "bomb") {
-          moleScore = Math.max(0, moleScore - 2);
-        } else {
-          moleScore++;
-        }
-        hole.classList.remove("up");
-        hole.textContent = "";
-        hole.dataset.kind = "";
-        document.getElementById("mole-score").textContent = `分數: ${moleScore}`;
-      });
-      moleGrid.appendChild(hole);
-    }
-
     function startMole() {
-      clearInterval(moleTimer);
-      clearTimeout(popTimer);
-      moleScore = 0;
-      moleLeft = 30;
-      moleActive = true;
-      document.getElementById("mole-score").textContent = "分數: 0";
-      document.getElementById("mole-time").textContent = "時間: 30s";
+      const grid = document.getElementById("moleGrid");
+      const emojis = ["🤪", "😹", "🐸", "🐷", "🫠", "🐒"];
+      let score = 0;
+      let timeLeft = 30;
+      let activeIndex = -1;
+      let isBomb = false;
 
-      moleTimer = setInterval(() => {
-        moleLeft--;
-        document.getElementById("mole-time").textContent = `時間: ${moleLeft}s`;
-        if (moleLeft <= 0) {
-          clearInterval(moleTimer);
-          clearTimeout(popTimer);
-          moleActive = false;
-          document.querySelectorAll(".hole").forEach((h) => {
-            h.classList.remove("up");
-            h.textContent = "";
-            h.dataset.kind = "";
-          });
-          if (moleScore > 0) prepareSubmitScore("mole", moleScore);
-        }
-      }, 1000);
-
-      function popOne() {
-        if (!moleActive) return;
-        const holes = Array.from(document.querySelectorAll(".hole"));
-        holes.forEach((h) => { h.classList.remove("up"); h.textContent = ""; h.dataset.kind = ""; });
-        const target = holes[Math.floor(Math.random() * holes.length)];
-        const icon = MOLE_ITEMS[Math.floor(Math.random() * MOLE_ITEMS.length)];
-        target.textContent = icon;
-        target.dataset.kind = icon === "💣" ? "bomb" : "target";
-        target.classList.add("up");
-        popTimer = setTimeout(popOne, 620);
+      grid.innerHTML = "";
+      const holes = [];
+      for (let i = 0; i < 9; i++) {
+        const hole = document.createElement("button");
+        hole.type = "button";
+        hole.className = "mole-hole";
+        hole.textContent = "🕳️";
+        hole.onclick = () => {
+          if (i !== activeIndex || timeLeft <= 0) return;
+          if (isBomb) {
+            score = Math.max(0, score - 10);
+          } else {
+            score += 10;
+          }
+          setLiveScore(score);
+          activeIndex = -1;
+          hole.textContent = "🕳️";
+        };
+        grid.appendChild(hole);
+        holes.push(hole);
       }
-      popOne();
+
+      setLiveScore(0);
+
+      gameIntervalId = setInterval(() => {
+        holes.forEach((h) => (h.textContent = "🕳️"));
+        activeIndex = Math.floor(Math.random() * 9);
+        isBomb = Math.random() < 0.2;
+        holes[activeIndex].textContent = isBomb
+          ? "💣"
+          : emojis[Math.floor(Math.random() * emojis.length)];
+
+        timeLeft -= 1;
+        if (timeLeft <= 0) {
+          clearTimers();
+          holes.forEach((h) => (h.textContent = "🕳️"));
+          promptSubmitScore("mole", score);
+        }
+      }, 750);
     }
 
     /* ================= 3. 2048 ================= */
-    let g2048 = [];
+    let grid2048 = [];
     let score2048 = 0;
-    let touchStart2048 = null;
 
-    function init2048() {
-      g2048 = Array.from({ length: 4 }, () => Array(4).fill(0));
+    function start2048() {
+      grid2048 = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
       score2048 = 0;
-      spawn2048();
-      spawn2048();
+      setLiveScore(0);
+      add2048Tile();
+      add2048Tile();
       render2048();
     }
 
-    function spawn2048() {
+    function add2048Tile() {
       const empty = [];
       for (let r = 0; r < 4; r++) {
         for (let c = 0; c < 4; c++) {
-          if (g2048[r][c] === 0) empty.push([r, c]);
+          if (grid2048[r][c] === 0) empty.push([r, c]);
         }
       }
       if (!empty.length) return;
       const [r, c] = empty[Math.floor(Math.random() * empty.length)];
-      g2048[r][c] = Math.random() < 0.85 ? 2 : 4;
+      grid2048[r][c] = Math.random() < 0.9 ? 2 : 4;
     }
 
-    function slideRow(row) {
+    function slideRowLeft(row) {
       const nums = row.filter((v) => v !== 0);
       const out = [];
       for (let i = 0; i < nums.length; i++) {
         if (nums[i] === nums[i + 1]) {
           const merged = nums[i] * 2;
-          out.push(merged);
           score2048 += merged;
+          out.push(merged);
           i++;
         } else {
           out.push(nums[i]);
@@ -879,144 +848,244 @@
       return out;
     }
 
-    function move2048(dir) {
-      const before = JSON.stringify(g2048);
+    function handle2048Dir(dir) {
+      if (activeGame !== "2048") return;
+      const before = JSON.stringify(grid2048);
+
       if (dir === "left") {
-        g2048 = g2048.map(slideRow);
+        grid2048 = grid2048.map(slideRowLeft);
       } else if (dir === "right") {
-        g2048 = g2048.map((r) => slideRow([...r].reverse()).reverse());
+        grid2048 = grid2048.map((r) => slideRowLeft([...r].reverse()).reverse());
       } else if (dir === "up") {
         for (let c = 0; c < 4; c++) {
-          const col = [0, 1, 2, 3].map((r) => g2048[r][c]);
-          const nextCol = slideRow(col);
-          for (let r = 0; r < 4; r++) g2048[r][c] = nextCol[r];
+          const col = [grid2048[0][c], grid2048[1][c], grid2048[2][c], grid2048[3][c]];
+          const slid = slideRowLeft(col);
+          for (let r = 0; r < 4; r++) grid2048[r][c] = slid[r];
         }
       } else if (dir === "down") {
         for (let c = 0; c < 4; c++) {
-          const col = [3, 2, 1, 0].map((r) => g2048[r][c]);
-          const nextCol = slideRow(col);
-          for (let r = 3, i = 0; r >= 0; r--, i++) g2048[r][c] = nextCol[i];
+          const col = [grid2048[3][c], grid2048[2][c], grid2048[1][c], grid2048[0][c]];
+          const slid = slideRowLeft(col);
+          for (let r = 0; r < 4; r++) grid2048[3 - r][c] = slid[r];
         }
       }
-      if (JSON.stringify(g2048) !== before) {
-        spawn2048();
+
+      if (JSON.stringify(grid2048) !== before) {
+        add2048Tile();
+        setLiveScore(score2048);
         render2048();
+        if (!canMove2048()) {
+          promptSubmitScore("2048", score2048);
+        }
       }
+    }
+
+    function canMove2048() {
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          if (grid2048[r][c] === 0) return true;
+          if (c < 3 && grid2048[r][c] === grid2048[r][c + 1]) return true;
+          if (r < 3 && grid2048[r][c] === grid2048[r + 1][c]) return true;
+        }
+      }
+      return false;
     }
 
     function render2048() {
-      document.getElementById("g2048-score").textContent = `分數: ${score2048}`;
-      const board = document.getElementById("g2048-board");
+      const board = document.getElementById("board2048");
+      const colors = {
+        0: "rgba(255,255,255,0.1)",
+        2: "#475569",
+        4: "#0284c7",
+        8: "#0d9488",
+        16: "#16a34a",
+        32: "#ca8a04",
+        64: "#ea580c",
+        128: "#dc2626",
+        256: "#9333ea",
+        512: "#db2777",
+        1024: "#4f46e5",
+        2048: "#f59e0b"
+      };
       board.innerHTML = "";
-      for (let r = 0; r < 4; r++) {
-        for (let c = 0; c < 4; c++) {
-          const v = g2048[r][c];
-          const cell = document.createElement("div");
-          cell.className = `tile-2048 ${v ? `t-${v}` : ""}`;
-          cell.textContent = v || "";
-          board.appendChild(cell);
-        }
-      }
+      grid2048.flat().forEach((val) => {
+        const cell = document.createElement("div");
+        cell.className = "tile-2048";
+        cell.style.background = colors[val] || "#111827";
+        cell.textContent = val || "";
+        board.appendChild(cell);
+      });
     }
-
-    const boardEl2048 = document.getElementById("g2048-board");
-    boardEl2048.addEventListener("touchstart", (e) => {
-      if (e.touches[0]) touchStart2048 = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    }, { passive: true });
-
-    boardEl2048.addEventListener("touchend", (e) => {
-      if (!touchStart2048 || !e.changedTouches[0]) return;
-      const dx = e.changedTouches[0].clientX - touchStart2048.x;
-      const dy = e.changedTouches[0].clientY - touchStart2048.y;
-      if (Math.max(Math.abs(dx), Math.abs(dy)) > 24) {
-        if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? "right" : "left");
-        else move2048(dy > 0 ? "down" : "up");
-      }
-      touchStart2048 = null;
-    });
-
-    init2048();
 
     /* ================= 4. 貪食蛇 ================= */
-    const snakeCanvas = document.getElementById("snake-canvas");
-    const snakeCtx = snakeCanvas.getContext("2d");
-    const GRID = 20;
-    const CELL = snakeCanvas.width / GRID;
-    let snake, dir, food, snakeScore, snakeDead, snakeSubmittedThisRound;
+    function startSnake() {
+      const W = canvas.width = 420;
+      const H = canvas.height = 340;
+      const size = 20;
+      const cols = Math.floor(W / size);
+      const rows = Math.floor(H / size);
 
-    function randomFood() {
-      return {
-        x: Math.floor(Math.random() * GRID),
-        y: Math.floor(Math.random() * GRID)
-      };
-    }
+      let snake = [{ x: 6, y: 7 }, { x: 5, y: 7 }, { x: 4, y: 7 }];
+      let dir = { x: 1, y: 0 };
+      let nextDir = { x: 1, y: 0 };
+      let food = spawnFood();
+      let score = 0;
 
-    function resetSnake() {
-      snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
-      dir = { x: 1, y: 0 };
-      food = randomFood();
-      snakeScore = 0;
-      snakeDead = false;
-      snakeSubmittedThisRound = false;
-      document.getElementById("snake-score").textContent = "分數: 0";
-    }
-
-    function setSnakeDir(x, y) {
-      if (dir.x + x === 0 && dir.y + y === 0) return;
-      dir = { x, y };
-    }
-
-    setInterval(() => {
-      if (activeGame !== "snake") return;
-      snakeCtx.fillStyle = "#0f172a";
-      snakeCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
-
-      if (!snakeDead) {
-        const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-        const hitWall = head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID;
-        const hitSelf = snake.some((seg) => seg.x === head.x && seg.y === head.y);
-
-        if (hitWall || hitSelf) {
-          snakeDead = true;
-          if (!snakeSubmittedThisRound && snakeScore > 0) {
-            snakeSubmittedThisRound = true;
-            prepareSubmitScore("snake", snakeScore);
-          }
-        } else {
-          snake.unshift(head);
-          if (head.x === food.x && head.y === food.y) {
-            snakeScore++;
-            document.getElementById("snake-score").textContent = `分數: ${snakeScore}`;
-            food = randomFood();
-          } else {
-            snake.pop();
-          }
+      function spawnFood() {
+        while (true) {
+          const fx = Math.floor(Math.random() * cols);
+          const fy = Math.floor(Math.random() * rows);
+          if (!snake.some((s) => s.x === fx && s.y === fy)) return { x: fx, y: fy };
         }
       }
 
-      snakeCtx.font = `${CELL - 2}px sans-serif`;
-      snakeCtx.textAlign = "center";
-      snakeCtx.textBaseline = "middle";
-      snakeCtx.fillText("🍎", food.x * CELL + CELL / 2, food.y * CELL + CELL / 2 + 1);
+      window.__snakeTurn = (dx, dy) => {
+        if (dx === -dir.x && dy === -dir.y) return;
+        nextDir = { x: dx, y: dy };
+      };
 
-      snake.forEach((seg, idx) => {
-        snakeCtx.fillStyle = idx === 0 ? "#38bdf8" : "#2563eb";
-        snakeCtx.beginPath();
-        snakeCtx.roundRect(seg.x * CELL + 1, seg.y * CELL + 1, CELL - 2, CELL - 2, 5);
-        snakeCtx.fill();
-      });
+      gameIntervalId = setInterval(() => {
+        dir = nextDir;
+        const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
 
-      if (snakeDead) {
-        snakeCtx.fillStyle = "rgba(15, 23, 42, 0.72)";
-        snakeCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
-        snakeCtx.fillStyle = "#ffffff";
-        snakeCtx.font = "bold 22px sans-serif";
-        snakeCtx.fillText(`結束！得分：${snakeScore}`, snakeCanvas.width / 2, snakeCanvas.height / 2);
+        if (
+          head.x < 0 || head.x >= cols ||
+          head.y < 0 || head.y >= rows ||
+          snake.some((s) => s.x === head.x && s.y === head.y)
+        ) {
+          clearTimers();
+          promptSubmitScore("snake", score);
+          return;
+        }
+
+        snake.unshift(head);
+        if (head.x === food.x && head.y === food.y) {
+          score += 10;
+          setLiveScore(score);
+          food = spawnFood();
+        } else {
+          snake.pop();
+        }
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.font = `${size - 2}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("🍎", food.x * size + size / 2, food.y * size + size / 2 + 1);
+
+        snake.forEach((seg, idx) => {
+          ctx.fillStyle = idx === 0 ? "#22c55e" : "#4ade80";
+          ctx.beginPath();
+          ctx.roundRect(seg.x * size + 1, seg.y * size + 1, size - 2, size - 2, 5);
+          ctx.fill();
+        });
+      }, 125);
+    }
+
+    /* ================= 5. 閃避大挑戰（新增離線小遊戲） ================= */
+    function startDodge() {
+      const W = canvas.width = 460;
+      const H = canvas.height = 340;
+      let playerX = W / 2;
+      const playerY = H - 30;
+      let score = 0;
+      let frame = 0;
+      let items = [];
+      let over = false;
+
+      function moveTo(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = W / rect.width;
+        playerX = Math.max(20, Math.min(W - 20, (clientX - rect.left) * scaleX));
       }
-    }, 135);
 
-    resetSnake();
-    renderLeaderboard();
+      canvas.onmousemove = (e) => moveTo(e.clientX);
+      canvas.ontouchmove = (e) => {
+        if (e.touches && e.touches[0]) moveTo(e.touches[0].clientX);
+      };
+
+      function loop() {
+        if (over) return;
+        frame += 1;
+
+        if (keysPressed.has("ArrowLeft") || keysPressed.has("KeyA")) playerX -= 7.5;
+        if (keysPressed.has("ArrowRight") || keysPressed.has("KeyD")) playerX += 7.5;
+        playerX = Math.max(20, Math.min(W - 20, playerX));
+
+        if (frame % 26 === 0) {
+          items.push({
+            x: 24 + Math.random() * (W - 48),
+            y: -16,
+            vy: 3.4 + Math.min(5.5, score * 0.015),
+            type: Math.random() < 0.25 ? "star" : "rock"
+          });
+        }
+
+        if (frame % 15 === 0) {
+          score += 1;
+          setLiveScore(score);
+        }
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.font = "26px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("🏃", playerX, playerY);
+
+        const nextItems = [];
+        for (const it of items) {
+          it.y += it.vy;
+          const dist = Math.hypot(it.x - playerX, it.y - playerY);
+          if (dist < 24) {
+            if (it.type === "star") {
+              score += 15;
+              setLiveScore(score);
+              continue;
+            } else {
+              over = true;
+              promptSubmitScore("dodge", score);
+              return;
+            }
+          }
+          if (it.y < H + 24) {
+            ctx.fillText(it.type === "star" ? "⭐" : "🪨", it.x, it.y);
+            nextItems.push(it);
+          }
+        }
+        items = nextItems;
+
+        animFrameId = requestAnimationFrame(loop);
+      }
+
+      animFrameId = requestAnimationFrame(loop);
+    }
+
+    /* ================= 全域鍵盤控制 ================= */
+    window.addEventListener("keydown", (e) => {
+      keysPressed.add(e.code);
+
+      if (activeGame === "2048") {
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { e.preventDefault(); handle2048Dir("left"); }
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { e.preventDefault(); handle2048Dir("right"); }
+        if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") { e.preventDefault(); handle2048Dir("up"); }
+        if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") { e.preventDefault(); handle2048Dir("down"); }
+      }
+
+      if (activeGame === "snake" && typeof window.__snakeTurn === "function") {
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { e.preventDefault(); window.__snakeTurn(-1, 0); }
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { e.preventDefault(); window.__snakeTurn(1, 0); }
+        if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") { e.preventDefault(); window.__snakeTurn(0, -1); }
+        if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") { e.preventDefault(); window.__snakeTurn(0, 1); }
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      keysPressed.delete(e.code);
+    });
+
+    // 初始化
+    loadLeaderboard(activeGame);
+    restartCurrentGame();
   </script>
 </body>
 </html>
