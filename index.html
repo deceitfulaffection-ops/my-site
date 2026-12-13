@@ -1,617 +1,245 @@
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Eason · eason.date</title>
- .photo-entry-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 20px;
-  border-radius: 24px;
-  text-decoration: none;
-  color: inherit;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.photo-entry-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.1);
-}
-.photo-entry-tag {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  opacity: 0.65;
-}
-.photo-entry-title {
-  font-size: 20px;
-  font-weight: 700;
-}
-.photo-entry-desc {
-  font-size: 14px;
-  opacity: 0.78;
-  line-height: 1.5;
-}
-.photo-entry-go {
-  font-size: 14px;
-  font-weight: 600;
-  margin-top: 4px;
-}
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eason · 個人主頁</title>
   <style>
     :root {
       --bg: #f4f5f7;
-      --surface: #ffffff;
-      --surface-2: #eef0f4;
-      --text: #141619;
-      --muted: #667085;
-      --accent: #2563eb;
-      --border: rgba(20, 22, 25, 0.08);
-      --danger: #ef4444;
-      --success: #16a34a;
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0b0d10;
-        --surface: #14181f;
-        --surface-2: #1e242e;
-        --text: #f3f4f6;
-        --muted: #9ca3af;
-        --accent: #3b82f6;
-        --border: rgba(255, 255, 255, 0.08);
-        --danger: #f87171;
-        --success: #22c55e;
-        --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      }
+      --card: rgba(255, 255, 255, 0.88);
+      --card-border: rgba(15, 23, 42, 0.08);
+      --text: #111827;
+      --muted: #525d73;
+      --accent: #111827;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+      --shadow-hover: 0 16px 36px rgba(15, 23, 42, 0.1);
+      --radius: 24px;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang HK", "Noto Sans TC", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
+      margin: 0;
       min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(59, 130, 246, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(245, 158, 11, 0.09), transparent 45%),
+        var(--bg);
+      color: var(--text);
       padding: 36px 18px 64px;
     }
 
-    .wrap {
-      max-width: 760px;
+    .container {
+      max-width: 960px;
       margin: 0 auto;
     }
 
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 22px;
-      flex-wrap: wrap;
+    .hero {
+      margin-bottom: 24px;
+      padding: 8px 4px;
     }
 
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
+    .hero-badge {
+      display: inline-block;
+      font-size: 12px;
       font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.06);
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 5vw, 40px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-sub {
+      margin: 0;
       font-size: 15px;
-    }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18);
-    }
-
-    .tabs {
-      display: inline-flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 4px;
-      border-radius: 999px;
-      box-shadow: var(--shadow);
-    }
-
-    .tab-btn {
-      border: none;
-      background: transparent;
+      line-height: 1.6;
       color: var(--muted);
-      font-size: 14px;
-      font-weight: 600;
-      padding: 8px 16px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.18s ease;
+      max-width: 620px;
     }
 
-    .tab-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .grid {
+    .bento-grid {
       display: grid;
-      grid-template-columns: repeat(12, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
     }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 26px;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 22px;
       box-shadow: var(--shadow);
-    }
-
-    .span-12 { grid-column: span 12; }
-    .span-7 { grid-column: span 7; }
-    .span-5 { grid-column: span 5; }
-
-    @media (max-width: 680px) {
-      .span-7, .span-5 { grid-column: span 12; }
-      .card { padding: 22px; border-radius: 20px; }
-    }
-
-    .hero {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      margin-bottom: 14px;
-    }
-
-    .avatar {
-      width: 64px;
-      height: 64px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, #2563eb, #06b6d4);
-      color: #fff;
-      font-size: 26px;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    h1 {
-      font-size: clamp(24px, 4vw, 32px);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-    }
-
-    .sub {
-      color: var(--muted);
-      font-size: 14px;
-      margin-top: 4px;
-    }
-
-    .lead {
-      color: var(--text);
-      font-size: 15.5px;
-      opacity: 0.92;
-    }
-
-    .section-title {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-    }
-
-    .chip {
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 13.5px;
-      font-weight: 500;
-    }
-
-    .action-list {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      text-decoration: none;
+      color: inherit;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-    .action-item {
+    .card-link:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .span-2 {
+      grid-column: span 2;
+    }
+
+    .card-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .card-title {
+      margin: 4px 0 6px;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .card-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 13px 16px;
-      border-radius: 16px;
-      background: var(--surface-2);
-      color: var(--text);
-      text-decoration: none;
-      border: none;
-      width: 100%;
-      text-align: left;
-      font-size: 14.5px;
+      margin-top: 6px;
+      font-size: 14px;
       font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease;
     }
 
-    .action-item:hover {
-      background: var(--accent);
-      color: #ffffff;
-      transform: translateY(-1px);
-    }
-
-    .prank-stage {
-      position: relative;
-      min-height: 420px;
-      border-radius: 20px;
-      background: var(--surface-2);
-      border: 1px dashed var(--border);
-      padding: 26px 18px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      text-align: center;
-      overflow: hidden;
-      touch-action: none;
-    }
-
-    .prank-title {
-      font-size: 22px;
-      font-weight: 800;
-      margin-bottom: 8px;
-    }
-
-    /* 保持与普通文字完全一致的外观与光标，不暴露可点击特征 */
-    .secret-name {
-      color: inherit;
-      font: inherit;
-      cursor: text;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .prank-msg {
-      color: var(--muted);
-      font-size: 14.5px;
-      margin-bottom: 14px;
-    }
-
-    .counter-pill {
+    .pill {
       display: inline-block;
-      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
       border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 18px;
-    }
-
-    #runawayBtn {
-      position: absolute;
-      top: 245px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--danger);
-      color: #ffffff;
-      border: none;
-      border-radius: 999px;
-      padding: 13px 24px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 10px 22px rgba(239, 68, 68, 0.35);
-      transition: left 0.06s linear, top 0.06s linear, transform 0.06s linear;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-      z-index: 2;
-    }
-
-    .secret-win {
-      display: none;
-      margin-top: 12px;
-      padding: 18px;
-      border-radius: 16px;
-      background: rgba(22, 163, 74, 0.14);
-      border: 1px solid rgba(22, 163, 74, 0.35);
-      max-width: 440px;
-      z-index: 5;
-    }
-
-    .secret-win p {
-      font-weight: 600;
-      margin-bottom: 12px;
-    }
-
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 14px;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
+      background: rgba(17, 24, 39, 0.06);
+      margin-right: 6px;
+      margin-top: 8px;
     }
 
     footer {
+      margin-top: 28px;
       text-align: center;
+      font-size: 13px;
       color: var(--muted);
-      font-size: 12.5px;
-      margin-top: 26px;
     }
 
-    .hidden { display: none; }
+    @media (max-width: 760px) {
+      .bento-grid {
+        grid-template-columns: 1fr;
+      }
+      .span-2 {
+        grid-column: span 1;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="topbar">
-      <div class="brand">
-        <span class="dot"></span>
-        <span>eason.date</span>
-      </div>
-      <nav class="tabs" aria-label="頁面切換">
-        <button class="tab-btn active" id="tabHome" onclick="switchView('home')">主頁</button>
-        <button class="tab-btn" id="tabPrank" onclick="switchView('prank')">奶茶挑戰</button>
-      </nav>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-badge">EASON.DATE</div>
+      <h1>嗨，我是 Eason</h1>
+      <p class="hero-sub">
+        這裡是我的個人小站，隨手記錄日常、照片、折騰的小玩意與各種突發奇想。
+      </p>
     </header>
 
-    <main id="homeView" class="grid">
-      <section class="card span-12">
-        <div class="hero">
-          <div class="avatar">E</div>
+    <main class="bento-grid">
+      <!-- 重點入口：我和朋友的照片 -->
+      <a href="./friends.html" class="card card-link span-2" aria-label="我和朋友的照片">
+        <div>
+          <div class="card-tag">FRIENDS &amp; MOMENTS</div>
+          <h2 class="card-title">我和朋友的照片</h2>
+          <p class="card-desc">
+            點進來翻看日常抓拍、出遊和聚在一起的瞬間，支援點開大圖瀏覽。
+          </p>
+        </div>
+        <div class="card-footer">
+          <span>進入相簿</span>
+          <span>→</span>
+        </div>
+      </a>
+
+      <!-- 奶茶挑戰入口（若不需要可整張刪掉） -->
+      <a href="./catch.html" class="card card-link" aria-label="奶茶挑戰">
+        <div>
+          <div class="card-tag">MINI CHALLENGE</div>
+          <h2 class="card-title">奶茶挑戰</h2>
+          <p class="card-desc">
+            來試試看能不能順利通關，看看最後會拿到什麼結果。
+          </p>
+        </div>
+        <div class="card-footer">
+          <span>開始挑戰</span>
+          <span>→</span>
+        </div>
+      </a>
+
+      <!-- 關於我 / 狀態卡片 -->
+      <section class="card span-2">
+        <div>
+          <div class="card-tag">ABOUT ME</div>
+          <h2 class="card-title">日常與興趣</h2>
+          <p class="card-desc">
+            喜歡跑步、拍微距、折騰小工具與 smart home，也喜歡把有趣的片段留存下來。這裡的內容會不定期在手機上直接更新。
+          </p>
           <div>
-            <h1>Eason</h1>
-            <p class="sub">Hong Kong · 探索、記錄與折騰的個人空間</p>
+            <span class="pill">跑步 / 體能</span>
+            <span class="pill">攝影 / 觀察</span>
+            <span class="pill">折騰 / 實驗</span>
           </div>
         </div>
-        <p class="lead">
-          歡迎來到我的個人網站。這裡放著我平時感興趣的事物、隨手做的實驗小頁，還有拿來跟朋友約喝奶茶的互動小玩具。
-        </p>
       </section>
 
-      <section class="card span-7">
-        <h2 class="section-title">日常與興趣</h2>
-        <div class="chips">
-          <span class="chip">🏃‍♂️ 跑步 & 游泳</span>
-          <span class="chip">🔬 科學與生物觀察</span>
-          <span class="chip">📷 微距攝影</span>
-          <span class="chip">🎣 海岸垂釣</span>
-          <span class="chip">🛠️ 硬件與智能家居</span>
-          <span class="chip">🎵 音樂 & 閱讀</span>
+      <!-- 最新動態卡片 -->
+      <section class="card">
+        <div>
+          <div class="card-tag">LATEST NOTE</div>
+          <h2 class="card-title">近期一句話</h2>
+          <p class="card-desc">
+            網站已經接上自動部署，以後想改什麼字或補照片，掏出手機就能搞定。
+          </p>
         </div>
-      </section>
-
-      <section class="card span-5">
-        <h2 class="section-title">快速入口</h2>
-        <div class="action-list">
-          <button class="action-item" onclick="switchView('prank')">
-            <span>🧋 找 Eason 喝奶茶</span>
-            <span>→</span>
-          </button>
-          <a class="action-item" href="mailto:hello@eason.date">
-            <span>✉️ 寄信聯絡</span>
-            <span>↗</span>
-          </a>
+        <div class="card-footer">
+          <span style="color: var(--muted); font-weight: 500;">持續更新中</span>
         </div>
       </section>
     </main>
 
-    <section id="prankView" class="grid hidden">
-      <div class="card span-12">
-        <div class="prank-stage" id="stage">
-          <h2 class="prank-title" id="prankTitle">🧋 找 <span class="secret-name" id="secretEason">Eason</span> 喝奶茶申請表</h2>
-          <p class="prank-msg" id="prankMsg">想約我出門喝杯奶茶？只要點中下方按鈕就算你贏！</p>
-          <div class="counter-pill" id="counterText">已閃避 0 次 · 連手機都追不到</div>
-
-          <button id="runawayBtn" type="button">點我確認請喝奶茶</button>
-
-          <div class="secret-win" id="secretWin">
-            <p id="secretWinText"></p>
-            <button class="btn-secondary" type="button" onclick="resetPrank()">再騙別人一次</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <footer>
-      eason.date · Built cleanly on Cloudflare
+      © <span id="year"></span> Eason · Powered by GitHub &amp; Cloudflare
     </footer>
   </div>
 
   <script>
-    const homeView = document.getElementById('homeView');
-    const prankView = document.getElementById('prankView');
-    const tabHome = document.getElementById('tabHome');
-    const tabPrank = document.getElementById('tabPrank');
-
-    function switchView(view) {
-      const isHome = view === 'home';
-      homeView.classList.toggle('hidden', !isHome);
-      prankView.classList.toggle('hidden', isHome);
-      tabHome.classList.toggle('active', isHome);
-      tabPrank.classList.toggle('active', !isHome);
-      if (!isHome) {
-        resetPrank();
-      }
-    }
-
-    const stage = document.getElementById('stage');
-    const prankTitle = document.getElementById('prankTitle');
-    const prankMsg = document.getElementById('prankMsg');
-    const secretEason = document.getElementById('secretEason');
-    const btn = document.getElementById('runawayBtn');
-    const counterText = document.getElementById('counterText');
-    const secretWin = document.getElementById('secretWin');
-    const secretWinText = document.getElementById('secretWinText');
-
-    let dodges = 0;
-    let unlocked = false;
-    let lastMoveTime = 0;
-
-    const lines = [
-      '跑超快！少冰還是去冰還沒講清楚呢～',
-      '手機滑過去也摸不到邊！',
-      '奶茶按鈕開啟防抓模式，手速再快也沒用。',
-      '已經閃避好多次了，這杯奶茶今天先保留！',
-      '別追了，它比你滑螢幕的速度還快。',
-      '想請喝奶茶？先抓到按鈕再說！'
-    ];
-
-    function rectsOverlap(a, b, margin = 0) {
-      return !(
-        a.right + margin < b.left ||
-        a.left - margin > b.right ||
-        a.bottom + margin < b.top ||
-        a.top - margin > b.bottom
-      );
-    }
-
-    function isSafeFromText(x, y, btnW, btnH) {
-      const stageRect = stage.getBoundingClientRect();
-      const candRect = {
-        left: stageRect.left + x,
-        top: stageRect.top + y,
-        right: stageRect.left + x + btnW,
-        bottom: stageRect.top + y + btnH
-      };
-
-      const titleRect = prankTitle.getBoundingClientRect();
-      const msgRect = prankMsg.getBoundingClientRect();
-      const counterRect = counterText.getBoundingClientRect();
-
-      return (
-        !rectsOverlap(candRect, titleRect, 14) &&
-        !rectsOverlap(candRect, msgRect, 12) &&
-        !rectsOverlap(candRect, counterRect, 12)
-      );
-    }
-
-    function dodgeFromPoint(clientX, clientY) {
-      if (unlocked) return;
-      const now = Date.now();
-      if (now - lastMoveTime < 55) return;
-      lastMoveTime = now;
-
-      const stageRect = stage.getBoundingClientRect();
-      const btnRect = btn.getBoundingClientRect();
-
-      const btnCenterX = btnRect.left + btnRect.width / 2;
-      const btnCenterY = btnRect.top + btnRect.height / 2;
-      const dist = Math.hypot(clientX - btnCenterX, clientY - btnCenterY);
-
-      if (dist > 95) return;
-
-      dodges += 1;
-      const pad = 14;
-      const btnW = btn.offsetWidth || 150;
-      const btnH = btn.offsetHeight || 46;
-      const minY = Math.max(pad, counterText.offsetTop + counterText.offsetHeight + 18);
-      const maxX = Math.max(pad, stage.clientWidth - btnW - pad);
-      const maxY = Math.max(minY + 10, stage.clientHeight - btnH - pad);
-
-      let bestX = maxX;
-      let bestY = maxY;
-      let found = false;
-
-      for (let i = 0; i < 35; i += 1) {
-        const candX = pad + Math.random() * (maxX - pad);
-        const candY = minY + Math.random() * (maxY - minY);
-        const targetClientX = stageRect.left + candX + btnW / 2;
-        const targetClientY = stageRect.top + candY + btnH / 2;
-
-        if (
-          Math.hypot(clientX - targetClientX, clientY - targetClientY) >= 110 &&
-          isSafeFromText(candX, candY, btnW, btnH)
-        ) {
-          bestX = candX;
-          bestY = candY;
-          found = true;
-          break;
-        }
-      }
-
-      if (!found) {
-        bestX = clientX - stageRect.left < stage.clientWidth / 2 ? maxX : pad;
-        bestY = maxY;
-      }
-
-      btn.style.transform = 'none';
-      btn.style.left = `${bestX}px`;
-      btn.style.top = `${bestY}px`;
-
-      const tip = lines[Math.min(dodges - 1, lines.length - 1)];
-      counterText.textContent = `已閃避 ${dodges} 次 · ${tip}`;
-    }
-
-    stage.addEventListener('pointermove', (e) => {
-      dodgeFromPoint(e.clientX, e.clientY);
-    }, { passive: true });
-
-    stage.addEventListener('touchstart', (e) => {
-      if (e.touches && e.touches[0]) {
-        dodgeFromPoint(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    }, { passive: true });
-
-    stage.addEventListener('touchmove', (e) => {
-      if (e.touches && e.touches[0]) {
-        dodgeFromPoint(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    }, { passive: true });
-
-    btn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      dodgeFromPoint(e.clientX, e.clientY);
-    });
-
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      dodgeFromPoint(e.clientX || 0, e.clientY || 0);
-    });
-
-    // 隱藏彩蛋：點選題目中的「Eason」字樣直接成功
-    secretEason.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (unlocked) return;
-      unlocked = true;
-      btn.style.display = 'none';
-      counterText.textContent = `隱藏通關！按鈕已躲開 ${dodges} 次`;
-      secretWin.style.display = 'block';
-      secretWinText.textContent = `🧋 居然被你發現題目裡的「Eason」才是隱藏開關！既然找到密道了，快截圖這畫面找 Eason 兌現奶茶吧～`;
-    });
-
-    function resetPrank() {
-      dodges = 0;
-      unlocked = false;
-      lastMoveTime = 0;
-      secretWin.style.display = 'none';
-      counterText.textContent = '已閃避 0 次 · 連手機都追不到';
-      btn.style.display = 'inline-block';
-      btn.style.left = '50%';
-      btn.style.top = '245px';
-      btn.style.transform = 'translateX(-50%)';
-    }
+    document.getElementById("year").textContent = new Date().getFullYear();
   </script>
 </body>
 </html>
