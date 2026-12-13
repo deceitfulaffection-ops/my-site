@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小遊戲 · Eason</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --text: #18202c;
+      --muted: #5c6678;
+      --line: rgba(24, 32, 44, 0.08);
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.1);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 14px 60px;
+    }
+
+    .wrap { max-width: 960px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 14px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+    }
+
+    .page-title { margin: 0; font-size: 18px; padding-right: 8px; }
+
+    .game-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover { transform: translateY(-2px); }
+
+    .tab-btn.active {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .game-title { margin: 0; font-size: 18px; }
+    .game-desc { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-stat {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 12px;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+
+    .action-btn.secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .canvas-wrap {
+      display: flex;
+      justify-content: center;
+      background: #0f172a;
+      border-radius: 16px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    canvas { display: block; max-width: 100%; height: auto; }
+
+    /* 打地鼠樣式 */
+    .mole-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .hole {
+      aspect-ratio: 1 / 1;
+      background: #e2e8f0;
+      border-radius: 18px;
+      border: 2px solid rgba(15, 23, 42, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .hole.up {
+      background: #dbeafe;
+      border-color: #3b82f6;
+      transform: scale(1.03);
+    }
+
+    /* 2048 樣式 */
+    .g2048-board {
+      width: 100%;
+      max-width: 380px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      background: #cbd5e1;
+      border-radius: 16px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      touch-action: none;
+    }
+
+    .tile-2048 {
+      background: #f1f5f9;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: #1e293b;
+      user-select: none;
+    }
+
+    .t-2 { background: #eff6ff; }
+    .t-4 { background: #dbeafe; }
+    .t-8 { background: #bfdbfe; color: #1e3a8a; }
+    .t-16 { background: #93c5fd; color: #172554; }
+    .t-32 { background: #60a5fa; color: #ffffff; }
+    .t-64 { background: #3b82f6; color: #ffffff; }
+    .t-128 { background: #f59e0b; color: #ffffff; font-size: 20px; }
+    .t-256 { background: #ea580c; color: #ffffff; font-size: 20px; }
+    .t-512 { background: #dc2626; color: #ffffff; font-size: 20px; }
+    .t-1024, .t-2048 { background: #7c3aed; color: #ffffff; font-size: 18px; }
+
+    .dpad {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .dpad-row { display: flex; gap: 6px; }
+
+    .dpad-btn {
+      width: 48px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topbar" aria-label="遊戲導覽">
+      <a class="back-link" href="./index.html">← 回主頁</a>
+      <h1 class="page-title">小遊戲大廳</h1>
+    </nav>
+
+    <div class="game-tabs" role="tablist">
+      <button class="tab-btn active" type="button" onclick="switchGame('pong', this)">🏓 表情包乒乓球</button>
+      <button class="tab-btn" type="button" onclick="switchGame('mole', this)">🔨 打表情包</button>
+      <button class="tab-btn" type="button" onclick="switchGame('2048', this)">🔢 2048</button>
+      <button class="tab-btn" type="button" onclick="switchGame('snake', this)">🐍 貪食蛇</button>
+    </div>
+
+    <!-- 1. 表情包乒乓球 -->
+    <section id="panel-pong" class="stage-card">
+      <div class="game-header">
+        <div>
+          <h2 class="game-title">🏓 表情包乒乓球</h2>
+          <p class="game-desc">滑鼠移動、手指滑動或左右方向鍵接住表情包球，別讓它掉下去！</p>
+        </div>
+        <div class="hud">
+          <span id="pong-score" class="pill-stat">分數: 0</span>
+          <span id="pong-best" class="pill-stat">最高: 0</span>
+          <button class="action-btn" type="button" onclick="resetPong()">重新開始</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="pong-canvas" width="480" height="360"></canvas>
+      </div>
+    </section>
+
+    <!-- 2. 打表情包（打地鼠） -->
+    <section id="panel-mole" class="stage-card hidden">
+      <div class="game-header">
+        <div>
+          <h2 class="game-title">🔨 打表情包</h2>
+          <p class="game-desc">30 秒限時狂點冒出來的表情包，點到炸彈 💣 會扣分！</p>
+        </div>
+        <div class="hud">
+          <span id="mole-score" class="pill-stat">分數: 0</span>
+          <span id="mole-time" class="pill-stat">時間: 30s</span>
+          <button class="action-btn" type="button" onclick="startMole()">開始一局</button>
+        </div>
+      </div>
+      <div id="mole-grid" class="mole-grid"></div>
+    </section>
+
+    <!-- 3. 2048 -->
+    <section id="panel-2048" class="stage-card hidden">
+      <div class="game-header">
+        <div>
+          <h2 class="game-title">🔢 2048</h2>
+          <p class="game-desc">上下左右滑動或按方向鍵合併相同數字，挑戰更高分！</p>
+        </div>
+        <div class="hud">
+          <span id="g2048-score" class="pill-stat">分數: 0</span>
+          <button class="action-btn" type="button" onclick="init2048()">新的一局</button>
+        </div>
+      </div>
+      <div id="g2048-board" class="g2048-board"></div>
+      <div class="dpad">
+        <div class="dpad-row">
+          <button class="dpad-btn" type="button" onclick="move2048('up')">↑</button>
+        </div>
+        <div class="dpad-row">
+          <button class="dpad-btn" type="button" onclick="move2048('left')">←</button>
+          <button class="dpad-btn" type="button" onclick="move2048('down')">↓</button>
+          <button class="dpad-btn" type="button" onclick="move2048('right')">→</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 貪食蛇 -->
+    <section id="panel-snake" class="stage-card hidden">
+      <div class="game-header">
+        <div>
+          <h2 class="game-title">🐍 貪食蛇</h2>
+          <p class="game-desc">吃掉 🍎 變長，用方向鍵或下方按鍵轉向，別撞牆或撞到自己。</p>
+        </div>
+        <div class="hud">
+          <span id="snake-score" class="pill-stat">分數: 0</span>
+          <button class="action-btn" type="button" onclick="resetSnake()">重新開始</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="snake-canvas" width="400" height="400"></canvas>
+      </div>
+      <div class="dpad">
+        <div class="dpad-row">
+          <button class="dpad-btn" type="button" onclick="setSnakeDir(0, -1)">↑</button>
+        </div>
+        <div class="dpad-row">
+          <button class="dpad-btn" type="button" onclick="setSnakeDir(-1, 0)">←</button>
+          <button class="dpad-btn" type="button" onclick="setSnakeDir(0, 1)">↓</button>
+          <button class="dpad-btn" type="button" onclick="setSnakeDir(1, 0)">→</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let activeGame = "pong";
+
+    function switchGame(name, btnEl) {
+      activeGame = name;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+
+      ["pong", "mole", "2048", "snake"].forEach((id) => {
+        document.getElementById(`panel-${id}`).classList.toggle("hidden", id !== name);
+      });
+    }
+
+    /* ================= 1. 表情包乒乓球 ================= */
+    const pongCanvas = document.getElementById("pong-canvas");
+    const pongCtx = pongCanvas.getContext("2d");
+    const EMOJI_BALLS = ["😂", "😭", "🤡", "😎", "🥺", "🗿", "🔥"];
+    let pongScore = 0;
+    let pongBest = Number(localStorage.getItem("eason_pong_best") || 0);
+    let pongOver = false;
+    let paddle = { w: 96, h: 14, x: pongCanvas.width / 2 - 48, y: pongCanvas.height - 28 };
+    let ball = { x: 240, y: 80, vx: 3.2, vy: 3.4, emoji: "😂" };
+
+    function updatePongHud() {
+      document.getElementById("pong-score").textContent = `分數: ${pongScore}`;
+      document.getElementById("pong-best").textContent = `最高: ${pongBest}`;
+    }
+
+    function resetPong() {
+      pongScore = 0;
+      pongOver = false;
+      paddle.x = pongCanvas.width / 2 - paddle.w / 2;
+      ball = {
+        x: 120 + Math.random() * 240,
+        y: 60,
+        vx: (Math.random() > 0.5 ? 1 : -1) * (3 + Math.random()),
+        vy: 3.4,
+        emoji: EMOJI_BALLS[Math.floor(Math.random() * EMOJI_BALLS.length)]
+      };
+      updatePongHud();
+    }
+
+    function movePaddleToClientX(clientX) {
+      const rect = pongCanvas.getBoundingClientRect();
+      const scaleX = pongCanvas.width / rect.width;
+      const relX = (clientX - rect.left) * scaleX;
+      paddle.x = Math.max(0, Math.min(pongCanvas.width - paddle.w, relX - paddle.w / 2));
+    }
+
+    pongCanvas.addEventListener("mousemove", (e) => movePaddleToClientX(e.clientX));
+    pongCanvas.addEventListener("touchmove", (e) => {
+      if (e.touches[0]) movePaddleToClientX(e.touches[0].clientX);
+    }, { passive: true });
+
+    window.addEventListener("keydown", (e) => {
+      if (activeGame === "pong") {
+        if (e.key === "ArrowLeft") paddle.x = Math.max(0, paddle.x - 26);
+        if (e.key === "ArrowRight") paddle.x = Math.min(pongCanvas.width - paddle.w, paddle.x + 26);
+      } else if (activeGame === "2048") {
+        const map = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+        if (map[e.key]) { e.preventDefault(); move2048(map[e.key]); }
+      } else if (activeGame === "snake") {
+        const smap = {
+          ArrowUp: [0, -1], ArrowDown: [0, 1],
+          ArrowLeft: [-1, 0], ArrowRight: [1, 0]
+        };
+        if (smap[e.key]) { e.preventDefault(); setSnakeDir(...smap[e.key]); }
+      }
+    });
+
+    function loopPong() {
+      pongCtx.clearRect(0, 0, pongCanvas.width, pongCanvas.height);
+
+      // 網格背景
+      pongCtx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+      pongCtx.lineWidth = 1;
+      for (let x = 0; x < pongCanvas.width; x += 32) {
+        pongCtx.beginPath(); pongCtx.moveTo(x, 0); pongCtx.lineTo(x, pongCanvas.height); pongCtx.stroke();
+      }
+      for (let y = 0; y < pongCanvas.height; y += 32) {
+        pongCtx.beginPath(); pongCtx.moveTo(0, y); pongCtx.lineTo(pongCanvas.width, y); pongCtx.stroke();
+      }
+
+      if (!pongOver) {
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+
+        if (ball.x < 18 || ball.x > pongCanvas.width - 18) ball.vx *= -1;
+        if (ball.y < 22) ball.vy = Math.abs(ball.vy);
+
+        // 接球判定
+        if (
+          ball.vy > 0 &&
+          ball.y + 16 >= paddle.y &&
+          ball.y - 10 <= paddle.y + paddle.h &&
+          ball.x >= paddle.x - 10 &&
+          ball.x <= paddle.x + paddle.w + 10
+        ) {
+          pongScore++;
+          if (pongScore > pongBest) {
+            pongBest = pongScore;
+            localStorage.setItem("eason_pong_best", String(pongBest));
+          }
+          updatePongHud();
+          const hitOffset = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
+          const speed = Math.min(8.5, Math.hypot(ball.vx, ball.vy) * 1.05);
+          ball.vx = hitOffset * 4.5;
+          ball.vy = -Math.max(3.2, Math.sqrt(Math.max(9, speed * speed - ball.vx * ball.vx)));
+          ball.emoji = EMOJI_BALLS[Math.floor(Math.random() * EMOJI_BALLS.length)];
+        }
+
+        if (ball.y > pongCanvas.height + 24) {
+          pongOver = true;
+        }
+      }
+
+      // 畫表情包球
+      pongCtx.font = "30px sans-serif";
+      pongCtx.textAlign = "center";
+      pongCtx.textBaseline = "middle";
+      pongCtx.fillText(ball.emoji, ball.x, ball.y);
+
+      // 畫球拍
+      pongCtx.fillStyle = "#3b82f6";
+      pongCtx.beginPath();
+      pongCtx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 8);
+      pongCtx.fill();
+
+      if (pongOver) {
+        pongCtx.fillStyle = "rgba(15, 23, 42, 0.72)";
+        pongCtx.fillRect(0, 0, pongCanvas.width, pongCanvas.height);
+        pongCtx.fillStyle = "#ffffff";
+        pongCtx.font = "bold 24px sans-serif";
+        pongCtx.fillText(`遊戲結束！得分：${pongScore}`, pongCanvas.width / 2, pongCanvas.height / 2 - 14);
+        pongCtx.font = "14px sans-serif";
+        pongCtx.fillStyle = "#cbd5e1";
+        pongCtx.fillText("按上方「重新開始」再玩一局", pongCanvas.width / 2, pongCanvas.height / 2 + 18);
+      }
+
+      requestAnimationFrame(loopPong);
+    }
+
+    updatePongHud();
+    loopPong();
+
+    /* ================= 2. 打表情包 ================= */
+    const moleGrid = document.getElementById("mole-grid");
+    const MOLE_ITEMS = ["🐸", "🐶", "🐱", "🐼", "💣"];
+    let moleScore = 0;
+    let moleLeft = 30;
+    let moleTimer = null;
+    let popTimer = null;
+    let moleActive = false;
+
+    for (let i = 0; i < 9; i++) {
+      const hole = document.createElement("button");
+      hole.type = "button";
+      hole.className = "hole";
+      hole.dataset.kind = "";
+      hole.addEventListener("click", () => {
+        if (!moleActive || !hole.classList.contains("up")) return;
+        if (hole.dataset.kind === "bomb") {
+          moleScore = Math.max(0, moleScore - 2);
+        } else {
+          moleScore++;
+        }
+        hole.classList.remove("up");
+        hole.textContent = "";
+        hole.dataset.kind = "";
+        document.getElementById("mole-score").textContent = `分數: ${moleScore}`;
+      });
+      moleGrid.appendChild(hole);
+    }
+
+    function startMole() {
+      clearInterval(moleTimer);
+      clearTimeout(popTimer);
+      moleScore = 0;
+      moleLeft = 30;
+      moleActive = true;
+      document.getElementById("mole-score").textContent = "分數: 0";
+      document.getElementById("mole-time").textContent = "時間: 30s";
+
+      moleTimer = setInterval(() => {
+        moleLeft--;
+        document.getElementById("mole-time").textContent = `時間: ${moleLeft}s`;
+        if (moleLeft <= 0) {
+          clearInterval(moleTimer);
+          clearTimeout(popTimer);
+          moleActive = false;
+          document.querySelectorAll(".hole").forEach((h) => {
+            h.classList.remove("up");
+            h.textContent = "";
+            h.dataset.kind = "";
+          });
+        }
+      }, 1000);
+
+      function popOne() {
+        if (!moleActive) return;
+        const holes = Array.from(document.querySelectorAll(".hole"));
+        holes.forEach((h) => { h.classList.remove("up"); h.textContent = ""; h.dataset.kind = ""; });
+        const target = holes[Math.floor(Math.random() * holes.length)];
+        const icon = MOLE_ITEMS[Math.floor(Math.random() * MOLE_ITEMS.length)];
+        target.textContent = icon;
+        target.dataset.kind = icon === "💣" ? "bomb" : "target";
+        target.classList.add("up");
+        popTimer = setTimeout(popOne, 620);
+      }
+      popOne();
+    }
+
+    /* ================= 3. 2048 ================= */
+    let g2048 = [];
+    let score2048 = 0;
+    let touchStart2048 = null;
+
+    function init2048() {
+      g2048 = Array.from({ length: 4 }, () => Array(4).fill(0));
+      score2048 = 0;
+      spawn2048();
+      spawn2048();
+      render2048();
+    }
+
+    function spawn2048() {
+      const empty = [];
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          if (g2048[r][c] === 0) empty.push([r, c]);
+        }
+      }
+      if (!empty.length) return;
+      const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+      g2048[r][c] = Math.random() < 0.85 ? 2 : 4;
+    }
+
+    function slideRow(row) {
+      const nums = row.filter((v) => v !== 0);
+      const out = [];
+      for (let i = 0; i < nums.length; i++) {
+        if (nums[i] === nums[i + 1]) {
+          const merged = nums[i] * 2;
+          out.push(merged);
+          score2048 += merged;
+          i++;
+        } else {
+          out.push(nums[i]);
+        }
+      }
+      while (out.length < 4) out.push(0);
+      return out;
+    }
+
+    function move2048(dir) {
+      const before = JSON.stringify(g2048);
+      if (dir === "left") {
+        g2048 = g2048.map(slideRow);
+      } else if (dir === "right") {
+        g2048 = g2048.map((r) => slideRow([...r].reverse()).reverse());
+      } else if (dir === "up") {
+        for (let c = 0; c < 4; c++) {
+          const col = [0, 1, 2, 3].map((r) => g2048[r][c]);
+          const nextCol = slideRow(col);
+          for (let r = 0; r < 4; r++) g2048[r][c] = nextCol[r];
+        }
+      } else if (dir === "down") {
+        for (let c = 0; c < 4; c++) {
+          const col = [3, 2, 1, 0].map((r) => g2048[r][c]);
+          const nextCol = slideRow(col);
+          for (let r = 3, i = 0; r >= 0; r--, i++) g2048[r][c] = nextCol[i];
+        }
+      }
+      if (JSON.stringify(g2048) !== before) {
+        spawn2048();
+        render2048();
+      }
+    }
+
+    function render2048() {
+      document.getElementById("g2048-score").textContent = `分數: ${score2048}`;
+      const board = document.getElementById("g2048-board");
+      board.innerHTML = "";
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const v = g2048[r][c];
+          const cell = document.createElement("div");
+          cell.className = `tile-2048 ${v ? `t-${v}` : ""}`;
+          cell.textContent = v || "";
+          board.appendChild(cell);
+        }
+      }
+    }
+
+    const boardEl2048 = document.getElementById("g2048-board");
+    boardEl2048.addEventListener("touchstart", (e) => {
+      if (e.touches[0]) touchStart2048 = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }, { passive: true });
+
+    boardEl2048.addEventListener("touchend", (e) => {
+      if (!touchStart2048 || !e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - touchStart2048.x;
+      const dy = e.changedTouches[0].clientY - touchStart2048.y;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) > 24) {
+        if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? "right" : "left");
+        else move2048(dy > 0 ? "down" : "up");
+      }
+      touchStart2048 = null;
+    });
+
+    init2048();
+
+    /* ================= 4. 貪食蛇 ================= */
+    const snakeCanvas = document.getElementById("snake-canvas");
+    const snakeCtx = snakeCanvas.getContext("2d");
+    const GRID = 20;
+    const CELL = snakeCanvas.width / GRID;
+    let snake, dir, food, snakeScore, snakeDead;
+
+    function randomFood() {
+      return {
+        x: Math.floor(Math.random() * GRID),
+        y: Math.floor(Math.random() * GRID)
+      };
+    }
+
+    function resetSnake() {
+      snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+      dir = { x: 1, y: 0 };
+      food = randomFood();
+      snakeScore = 0;
+      snakeDead = false;
+      document.getElementById("snake-score").textContent = "分數: 0";
+    }
+
+    function setSnakeDir(x, y) {
+      if (dir.x + x === 0 && dir.y + y === 0) return;
+      dir = { x, y };
+    }
+
+    setInterval(() => {
+      if (activeGame !== "snake") return;
+      snakeCtx.fillStyle = "#0f172a";
+      snakeCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+
+      if (!snakeDead) {
+        const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+        const hitWall = head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID;
+        const hitSelf = snake.some((seg) => seg.x === head.x && seg.y === head.y);
+
+        if (hitWall || hitSelf) {
+          snakeDead = true;
+        } else {
+          snake.unshift(head);
+          if (head.x === food.x && head.y === food.y) {
+            snakeScore++;
+            document.getElementById("snake-score").textContent = `分數: ${snakeScore}`;
+            food = randomFood();
+          } else {
+            snake.pop();
+          }
+        }
+      }
+
+      snakeCtx.font = `${CELL - 2}px sans-serif`;
+      snakeCtx.textAlign = "center";
+      snakeCtx.textBaseline = "middle";
+      snakeCtx.fillText("🍎", food.x * CELL + CELL / 2, food.y * CELL + CELL / 2 + 1);
+
+      snake.forEach((seg, idx) => {
+        snakeCtx.fillStyle = idx === 0 ? "#38bdf8" : "#2563eb";
+        snakeCtx.beginPath();
+        snakeCtx.roundRect(seg.x * CELL + 1, seg.y * CELL + 1, CELL - 2, CELL - 2, 5);
+        snakeCtx.fill();
+      });
+
+      if (snakeDead) {
+        snakeCtx.fillStyle = "rgba(15, 23, 42, 0.72)";
+        snakeCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+        snakeCtx.fillStyle = "#ffffff";
+        snakeCtx.font = "bold 22px sans-serif";
+        snakeCtx.fillText(`結束！得分：${snakeScore}`, snakeCanvas.width / 2, snakeCanvas.height / 2);
+      }
+    }, 135);
+
+    resetSnake();
+  </script>
+</body>
+</html>
