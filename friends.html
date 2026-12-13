@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>照片 · Eason</title>
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -15,9 +16,7 @@
       --radius: 20px;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -64,10 +63,7 @@
       padding-right: 8px;
     }
 
-    h1 {
-      margin: 0;
-      font-size: 18px;
-    }
+    h1 { margin: 0; font-size: 18px; }
 
     .count-badge {
       font-size: 12px;
@@ -112,9 +108,7 @@
       object-fit: cover;
     }
 
-    .shot-body {
-      padding: 12px 14px;
-    }
+    .shot-body { padding: 12px 14px; }
 
     .shot-caption {
       font-size: 14px;
@@ -131,10 +125,9 @@
       text-align: center;
       color: var(--muted);
       font-size: 14px;
-      line-height: 1.6;
+      line-height: 1.65;
     }
 
-    /* 大圖預覽燈箱 */
     .lightbox {
       position: fixed;
       inset: 0;
@@ -146,9 +139,7 @@
       z-index: 999;
     }
 
-    .lightbox.open {
-      display: flex;
-    }
+    .lightbox.open { display: flex; }
 
     .lightbox-box {
       max-width: 820px;
@@ -193,10 +184,7 @@
       justify-content: center;
     }
 
-    .nav-arrow:hover {
-      background: rgba(255, 255, 255, 0.28);
-    }
-
+    .nav-arrow:hover { background: rgba(255, 255, 255, 0.28); }
     .nav-prev { left: 12px; }
     .nav-next { right: 12px; }
 
@@ -257,7 +245,8 @@
   <script>
     const OWNER = "deceitfulaffection-ops";
     const REPO = "my-site";
-    const IMAGE_EXTS = /\.(jpe?g|png|webp|gif|avif)$/i;
+    const ALL_IMAGE_EXTS = /\.(jpe?g|png|webp|gif|avif|heic|heif)$/i;
+    const HEIC_EXTS = /\.(heic|heif)$/i;
 
     const galleryEl = document.getElementById("gallery");
     const countEl = document.getElementById("photo-count");
@@ -268,9 +257,31 @@
     let photos = [];
     let currentIndex = 0;
 
-    async function loadFromRepo() {
+    async function resolveDisplaySrc(filename) {
+      const rawUrl = `./${encodeURIComponent(filename)}`;
+      if (!HEIC_EXTS.test(filename) || typeof window.heic2any !== "function") {
+        return rawUrl;
+      }
+
       try {
-        // 加上時間戳避免抓到舊快取
+        const res = await fetch(rawUrl);
+        if (!res.ok) return rawUrl;
+        const blob = await res.blob();
+        const converted = await window.heic2any({
+          blob,
+          toType: "image/jpeg",
+          quality: 0.85
+        });
+        const resultBlob = Array.isArray(converted) ? converted[0] : converted;
+        return URL.createObjectURL(resultBlob);
+      } catch (e) {
+        // 部分 Apple 裝置 Safari 本身可直接解碼 HEIC，轉檔失敗時退回原網址嘗試
+        return rawUrl;
+      }
+    }
+
+    async function loadAlbum() {
+      try {
         const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/contents/?t=${Date.now()}`;
         const res = await fetch(apiUrl);
         if (!res.ok) throw new Error("無法讀取倉庫檔案清單");
@@ -278,18 +289,23 @@
         const items = await res.json();
         if (!Array.isArray(items)) throw new Error("檔案清單格式異常");
 
-        photos = items
-          .filter((entry) => entry.type === "file" && IMAGE_EXTS.test(entry.name))
-          .map((entry) => ({
-            src: `./${encodeURIComponent(entry.name)}`,
-            caption: entry.name
-          }));
+        const imageEntries = items.filter(
+          (entry) => entry.type === "file" && ALL_IMAGE_EXTS.test(entry.name)
+        );
 
+        const resolved = await Promise.all(
+          imageEntries.map(async (entry) => ({
+            src: await resolveDisplaySrc(entry.name),
+            caption: entry.name
+          }))
+        );
+
+        photos = resolved;
         renderGallery();
       } catch (err) {
         countEl.textContent = "0 張";
         galleryEl.innerHTML =
-          '<div class="empty-state">目前無法自動讀取照片清單，請稍後再重新整理一次。</div>';
+          '<div class="empty-state">目前無法讀取照片清單，請稍後再重新整理一次。</div>';
       }
     }
 
@@ -299,7 +315,7 @@
 
       if (!photos.length) {
         galleryEl.innerHTML =
-          '<div class="empty-state">倉庫裡還沒有照片。<br>直接點「Add file → Upload files」上傳任意檔名的圖片，這裡就會自動顯示。</div>';
+          '<div class="empty-state">目前還沒有照片。<br>直接從 Apple 裝置上傳照片到倉庫（支援 .heic / .jpg / .png 等），這裡就會自動顯示。</div>';
         return;
       }
 
@@ -338,7 +354,7 @@
       lbEl.classList.remove("open");
     }
 
-    loadFromRepo();
+    loadAlbum();
   </script>
 </body>
 </html>
