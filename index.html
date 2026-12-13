@@ -166,6 +166,8 @@
     .eason-trigger {
       cursor: pointer;
       user-select: none;
+      position: relative;
+      z-index: 10;
     }
 
     .sub {
@@ -238,11 +240,11 @@
 
     .prank-stage {
       position: relative;
-      min-height: 390px;
+      min-height: 460px;
       border-radius: 20px;
       background: var(--surface-2);
       border: 1px dashed var(--border);
-      padding: 28px 20px;
+      padding: 24px 18px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -251,16 +253,22 @@
       overflow: hidden;
     }
 
+    .prank-header {
+      position: relative;
+      z-index: 6;
+      max-width: 540px;
+    }
+
     .prank-title {
       font-size: 22px;
       font-weight: 800;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .prank-msg {
       color: var(--muted);
-      font-size: 14.5px;
-      margin-bottom: 14px;
+      font-size: 14px;
+      margin-bottom: 10px;
     }
 
     .counter-pill {
@@ -271,37 +279,68 @@
       border: 1px solid var(--border);
       font-size: 13px;
       font-weight: 600;
-      margin-bottom: 18px;
+      margin-bottom: 12px;
     }
 
     #runawayBtn {
       position: absolute;
-      top: 235px;
+      top: 250px;
       left: 50%;
       transform: translateX(-50%);
       background: var(--danger);
       color: #ffffff;
       border: none;
       border-radius: 999px;
-      padding: 13px 24px;
-      font-size: 15px;
+      padding: 12px 22px;
+      font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 10px 22px rgba(239, 68, 68, 0.35);
-      transition: left 0.14s ease-out, top 0.14s ease-out, transform 0.14s ease-out;
+      transition: left 0.11s ease-out, top 0.11s ease-out, transform 0.11s ease-out;
       touch-action: manipulation;
-      z-index: 2;
+      z-index: 4;
+    }
+
+    .burst-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 8;
+    }
+
+    .burst-item {
+      position: absolute;
+      font-weight: 800;
+      user-select: none;
+      animation: popFloat 1.55s ease-out forwards;
+    }
+
+    @keyframes popFloat {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.5);
+      }
+      20% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.08);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, calc(-50% - 46px)) scale(0.95);
+      }
     }
 
     .reward {
       display: none;
-      margin-top: 14px;
+      margin-top: 12px;
       padding: 18px;
       border-radius: 16px;
       background: rgba(22, 163, 74, 0.14);
       border: 1px solid rgba(22, 163, 74, 0.35);
       max-width: 440px;
-      z-index: 5;
+      position: relative;
+      z-index: 9;
     }
 
     .reward p {
@@ -349,7 +388,7 @@
         <div class="hero">
           <div class="avatar">E</div>
           <div>
-            <h1><span class="eason-trigger" onclick="triggerMilkTeaSecret()" title="？">Eason</span></h1>
+            <h1><span class="eason-trigger" onclick="triggerMilkTeaSecret()">Eason</span></h1>
             <p class="sub">Hong Kong · 探索、記錄與折騰的個人空間</p>
           </div>
         </div>
@@ -387,6 +426,10 @@ Bio重度中毒🐛🐱🐑🐰🐸（lam sir）🐢🦅🦆🦇🐝🐺🐼🐣
             <span>🎮 小遊戲大廳</span>
             <span>→</span>
           </a>
+          <a class="action-item" href="./friends.html">
+            <span>📷 照片</span>
+            <span>→</span>
+          </a>
           <a class="action-item" href="mailto:hello@eason.date">
             <span>✉️ 寄信聯絡</span>
             <span>↗</span>
@@ -398,9 +441,13 @@ Bio重度中毒🐛🐱🐑🐰🐸（lam sir）🐢🦅🦆🦇🐝🐺🐼🐣
     <section id="prankView" class="grid hidden">
       <div class="card span-12">
         <div class="prank-stage" id="stage">
-          <h2 class="prank-title"><span class="eason-trigger" onclick="triggerMilkTeaSecret()">Eason</span> 的奶茶挑戰</h2>
-          <p class="prank-msg">想約我出門喝杯奶茶？下面那顆紅色按鈕怎麼追都點不到喔！</p>
-          <div class="counter-pill" id="counterText">已躲開 0 次 · 追不到吧～</div>
+          <div class="burst-layer" id="burstLayer"></div>
+
+          <div class="prank-header" id="prankHeader">
+            <h2 class="prank-title"><span id="stageEason" class="eason-trigger" onclick="triggerMilkTeaSecret()">Eason</span> 的奶茶挑戰</h2>
+            <p class="prank-msg">想約我出門喝杯奶茶？先點中下方按鈕確認誠意！</p>
+            <div class="counter-pill" id="counterText">已躲開 0 次 · 追不到吧～</div>
+          </div>
 
           <button id="runawayBtn" type="button" tabindex="-1">點我確認請喝奶茶</button>
 
@@ -435,6 +482,9 @@ Bio重度中毒🐛🐱🐑🐰🐸（lam sir）🐢🦅🦆🦇🐝🐺🐼🐣
     }
 
     const stage = document.getElementById('stage');
+    const burstLayer = document.getElementById('burstLayer');
+    const prankHeader = document.getElementById('prankHeader');
+    const stageEason = document.getElementById('stageEason');
     const btn = document.getElementById('runawayBtn');
     const counterText = document.getElementById('counterText');
     const rewardBox = document.getElementById('rewardBox');
@@ -447,25 +497,119 @@ Bio重度中毒🐛🐱🐑🐰🐸（lam sir）🐢🦅🦆🦇🐝🐺🐼🐣
       '跑掉了！少冰還是去冰還沒講清楚呢～',
       '這顆按鈕就是點不到，別白費力氣追啦！',
       '再怎麼滑、怎麼點都碰不到它！',
-      '躲開第 4 次了，線索其實藏在「Eason」這兩個字裡～',
-      '抓不到吧！試著點點看題目裡的 Eason！'
+      '躲開第 4 次了，手速還要再練練～',
+      '抓不到吧！繼續追下去看看會發生什麼事！'
     ];
+
+    function spawnFullScreenBurst(content, color = '#ef4444', count = 56) {
+      burstLayer.innerHTML = '';
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'burst-item';
+        el.textContent = content;
+        el.style.left = `${Math.random() * Math.max(60, w - 20) + 10}px`;
+        el.style.top = `${Math.random() * Math.max(60, h - 20) + 10}px`;
+        el.style.fontSize = `${16 + Math.floor(Math.random() * 18)}px`;
+        el.style.color = color;
+        burstLayer.appendChild(el);
+      }
+      setTimeout(() => {
+        if (!unlocked) burstLayer.innerHTML = '';
+      }, 1700);
+    }
+
+    function overlapsForbiddenArea(x, y, bw, bh) {
+      const pad = 14;
+      const btnRect = {
+        left: x - pad,
+        right: x + bw + pad,
+        top: y - pad,
+        bottom: y + bh + pad
+      };
+
+      const stageRect = stage.getBoundingClientRect();
+      const forbiddenEls = [prankHeader, stageEason, rewardBox];
+
+      for (const el of forbiddenEls) {
+        if (!el) continue;
+        const style = window.getComputedStyle(el);
+        if (style.display === 'none' || style.visibility === 'hidden') continue;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+
+        const box = {
+          left: r.left - stageRect.left - pad,
+          right: r.right - stageRect.left + pad,
+          top: r.top - stageRect.top - pad,
+          bottom: r.bottom - stageRect.top + pad
+        };
+
+        const hit =
+          btnRect.left < box.right &&
+          btnRect.right > box.left &&
+          btnRect.top < box.bottom &&
+          btnRect.bottom > box.top;
+
+        if (hit) return true;
+      }
+      return false;
+    }
 
     function dodgeButton() {
       if (unlocked) return;
       dodges += 1;
 
-      const pad = 16;
-      const maxX = Math.max(pad, stage.clientWidth - btn.offsetWidth - pad);
-      const minY = 175;
-      const maxY = Math.max(minY + 10, stage.clientHeight - btn.offsetHeight - pad);
+      const margin = 12;
+      const bw = btn.offsetWidth;
+      const bh = btn.offsetHeight;
+      const maxX = Math.max(margin, stage.clientWidth - bw - margin);
+      const maxY = Math.max(margin, stage.clientHeight - bh - margin);
 
-      const nextX = pad + Math.random() * (maxX - pad);
-      const nextY = minY + Math.random() * (maxY - minY);
+      let nextX = margin;
+      let nextY = Math.min(maxY, Math.max(margin, stage.clientHeight * 0.6));
+      let foundSafeSpot = false;
+
+      for (let attempt = 0; attempt < 50; attempt++) {
+        const candX = margin + Math.random() * Math.max(1, maxX - margin);
+        const candY = margin + Math.random() * Math.max(1, maxY - margin);
+        if (!overlapsForbiddenArea(candX, candY, bw, bh)) {
+          nextX = candX;
+          nextY = candY;
+          foundSafeSpot = true;
+          break;
+        }
+      }
+
+      if (!foundSafeSpot) {
+        nextY = maxY;
+      }
 
       btn.style.transform = 'none';
       btn.style.left = `${nextX}px`;
       btn.style.top = `${nextY}px`;
+
+      if (dodges === 67) {
+        spawnFullScreenBurst('6767', '#2563eb', 60);
+        counterText.textContent = '已躲開 67 次 · 💥 滿屏 6767！';
+        return;
+      }
+
+      if (dodges === 520) {
+        spawnFullScreenBurst('❤️', '#ef4444', 65);
+        counterText.textContent = '已躲開 520 次 · 💖 滿屏愛心！';
+        return;
+      }
+
+      if (dodges >= 1000) {
+        unlocked = true;
+        btn.style.display = 'none';
+        rewardBox.style.display = 'block';
+        counterText.textContent = `已躲開 ${dodges} 次 · 謎底揭曉`;
+        rewardText.textContent = '🧋 既然你撐過了 1000 次躲避，那就正式預約一杯奶茶！截圖這畫面私訊 Eason（記得註明甜度跟冰塊）。';
+        return;
+      }
 
       const tip = lines[Math.min(dodges - 1, lines.length - 1)];
       counterText.textContent = `已躲開 ${dodges} 次 · ${tip}`;
@@ -486,18 +630,19 @@ Bio重度中毒🐛🐱🐑🐰🐸（lam sir）🐢🦅🦆🦇🐝🐺🐼🐣
       unlocked = true;
       btn.style.display = 'none';
       rewardBox.style.display = 'block';
-      counterText.textContent = '🎉 發現隱藏點法！成功點到 Eason';
-      rewardText.textContent = '🧋 既然你點到了「Eason」，那就正式預約一杯奶茶！截圖這畫面私訊 Eason（記得註明甜度跟冰塊）。';
+      counterText.textContent = '🎉 謎底揭曉！';
+      rewardText.textContent = '🧋 恭喜解開機關，正式預約一杯奶茶！截圖這畫面私訊 Eason（記得註明甜度跟冰塊）。';
     }
 
     function resetPrank() {
       dodges = 0;
       unlocked = false;
+      burstLayer.innerHTML = '';
       rewardBox.style.display = 'none';
       counterText.textContent = '已躲開 0 次 · 追不到吧～';
       btn.style.display = 'inline-block';
       btn.style.left = '50%';
-      btn.style.top = '235px';
+      btn.style.top = '250px';
       btn.style.transform = 'translateX(-50%)';
     }
   </script>
