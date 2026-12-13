@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>公益捐款 · Eason</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --text: #18202c;
+      --muted: #5c6678;
+      --line: rgba(24, 32, 44, 0.08);
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.1);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 14px 60px;
+    }
+
+    .wrap { max-width: 980px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 14px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+    }
+
+    .page-title { margin: 0; font-size: 18px; padding-right: 8px; }
+
+    .hero-card, .note-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    .desc { margin: 0; font-size: 14px; line-height: 1.65; color: var(--muted); }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+      transition: all 0.16s ease;
+    }
+
+    .filter-btn.active {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    .org-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .org-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .org-card.hidden { display: none; }
+
+    .org-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-soft);
+      border-radius: 999px;
+      padding: 4px 10px;
+      margin-bottom: 8px;
+    }
+
+    .org-name { margin: 0 0 6px; font-size: 17px; }
+
+    .org-summary {
+      margin: 0 0 10px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .org-url {
+      margin: 0;
+      font-size: 12px;
+      color: #334155;
+      word-break: break-all;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn.secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topbar" aria-label="捐款頁導覽">
+      <a class="back-link" href="./index.html">← 回主頁</a>
+      <h1 class="page-title">香港慈善捐款</h1>
+    </nav>
+
+    <section class="hero-card">
+      <h1>💛 支持香港慈善與公益機構（12 間精選）</h1>
+      <p class="desc">
+        依不同服務領域整理了香港慈善機構的官方捐款入口。點擊「前往官網捐款」會另開分頁連往各機構官方網站，本頁不經手任何金流或個人資料。
+      </p>
+    </section>
+
+    <div class="filter-bar" role="tablist" aria-label="慈善機構分類">
+      <button class="filter-btn active" type="button" onclick="filterOrg('all', this)">全部（12）</button>
+      <button class="filter-btn" type="button" onclick="filterOrg('elder', this)">綜合與長者</button>
+      <button class="filter-btn" type="button" onclick="filterOrg('youth', this)">兒童與青少年</button>
+      <button class="filter-btn" type="button" onclick="filterOrg('care', this)">醫療與關懷</button>
+      <button class="filter-btn" type="button" onclick="filterOrg('nature', this)">動物與保育</button>
+    </div>
+
+    <div class="org-grid">
+      <article class="org-card" data-cat="elder">
+        <div>
+          <span class="org-tag">綜合社會福利</span>
+          <h2 class="org-name">香港公益金</h2>
+          <p class="org-summary">籌募善款資助社會福利會員機構及多項社區支援服務。</p>
+          <p id="url-1" class="org-url">https://www.commchest.org/tc/fundraising/donation-methods</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="https://www.commchest.org/tc/fundraising/donation-methods" target="_blank" rel="noopener noreferrer">前往官網捐款</a>
+          <button class="btn secondary" type="button" onclick="copyUrl('url-1')">複製連結</button>
+        </div>
+      </article>
+
+      <article class="org-card" data-cat="elder youth">
+        <div>
+          <span class="org-tag">教育 · 安老 · 扶弱</span>
+          <h2 class="org-name">保良局</h2>
+          <p class="org-summary">涵蓋教育、青少年發展、社會服務及長者照顧等多元工作。</p>
+          <p id="url-2" class="org-url">https://www.poleungkuk.org.hk/donation</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="https://www.poleungkuk.org.hk/donation" target="_blank" rel="noopener noreferrer">前往官網捐款</a>
+          <button class="btn secondary" type="button" onclick="copyUrl('url-2')">複製連結</button>
+        </div>
+      </article>
+
+      <article class="org-card" data-cat="elder youth care">
+        <div>
+          <span class="org-tag">醫療 · 教育 · 社區</span>
+          <h2 class="org-name">東華三院</h2>
+          <p class="org-summary">提供中醫西醫醫療、教育、安老及社區關懷等服務。</p>
+          <p id="url-3" class="org-url">https://www.tungwah.org.hk/donate/</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="https://www.tungwah.org.hk/donate/" target="_blank" rel="noopener noreferrer">前往官網捐款</a>
+          <button class="btn secondary" type="button" onclick="copyUrl('url-3')">複製連結</button>
+        </div>
+      </article>
+
+      <article class="org-card" data-cat="elder">
+        <div>
+          <span class="org-tag">長者照顧</span>
+          <h2 class="org-name">親切 Helping Hand</h2>
+          <p class="org-summary">關注香港長者生活與院舍及社區照顧需求，支援長者服務。</p>
+          <p id="url-4" class="org-url">https://www.helpinghand.org.hk/zh_CN/give-your-help</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="https://www.helpinghand.org.hk/zh_CN/give-your-help" target="_blank" rel="noopener noreferrer">前往官網捐款</a>
+          <button class="btn secondary" type="button" onclick="copyUrl('url-4')">複製連結</button>
+        </div>
+      </article>
+
+      <article class="org-card" data-cat="youth care">
+        <div>
+          <span class="org-tag">兒童關懷 · 救援</span>
+          <h2 class="org-name">香港世界宣明會</h2>
+          <p class="org-summary">推展兒童助養、社區發展及緊急救援等公益項目。</p>
+          <p id="url-5" class="org-url">https://www.worldvision.org.hk/donate/online-donation</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="https://www.worldvision.org.hk/donate/online-donation" target="_blank" rel="noopener noreferrer">前往官網捐款</a>
+          <button class="btn secondary" type="button" onclick="copyUrl('url-5')">複製連結</button>
+        </div>
+      </article>
+
+      <article class="org-card" data-cat="youth">
+        <div>
+          <span class="org-tag">兒童權益</span>
+          <h2 class="org-name">聯合國兒童基金香港委員會</h2>
+          <p class="org-summary">致力保障兒童權益、健康與教育，支援全球及本地兒童工作。</p>
+          <p id="url-6" class="org-url">https://www.unicef.org.hk/zh/donate/</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="https://www.unicef.org.hk/zh/donate/" target="_blank" rel="noopener noreferrer">前往官網捐款</a>
+          <button class="btn secondary" type="button" onclick="copyUrl('url-6')">複製連結</button>
+        </div>
+      </article>
+
+      <article class="org-card" data-cat="care">
+        <div>
+          <span class="org-tag">醫療 · 病友支援</span>
+          <h2 class="org-name">香港防癌會</h2>
+          <p class="org-summary">推動防癌教育、癌症康復支援及關懷服務。</p>
+          <p id="url-7" class="org-url">https://www.hkacs.org.hk/tc/donation.php</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="https://www.hkacs.org.hk/tc/donation.php" target="_blank" rel="noopener noreferrer">前往官網捐款</a>
+          <button class="btn secondary" type="button" onclick="copyUrl('url-7')">複製連結</button>
+        </div>
+      </article>
+
+      <article class="org-card" data-cat="care">
+        <div>
+          <span class="org-tag">人道與醫療救援</span>
+          <h2 class="org-name">無國界醫生（香港）</h2>
+          <p class="org-summary">為受衝突、疫症或天災影響的地區提供獨立醫療與人道援助。</p>
+          <p id="url-8" class="org-url">https://www.msf.org/hk/donate</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="https://www.msf.org/hk/donate" target="_blank" rel="noopener noreferrer">前往官網捐款</a>
+          <button class="btn secondary" type="button" onclick="copyUrl('url-8')">複製連結</button>
+        </div>
+      </article>
+
+      <article class="org-card" data-cat="care youth">
+        <div>
+          <span class="org-tag">智障人士服務</span>
+          <h2 class="org-name">匡智會</h2>
+          <p class="org-summary">為智障人士及家庭提供特殊教育、宿舍、職訓與社區支援。</p>
+          <p id="url-9" class="org-url">https://www.hongchi.org.hk/tc/donation</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="https://www.hongchi.org.hk/tc/donation" target="_blank" rel="noopener noreferrer">前往官網捐款</a>
+          <button class="btn secondary" type="button" onclick="copyUrl('url-9')">複製連結</button>
+        </div>
+      </article>
+
+      <article class="org-card" data-cat="care">
+        <div>
+          <span class="org-tag">紅十字人道服務</span>
+          <h2 class="org-name">香港紅十字會</h2>
+          <p class="org-summary">推展急救、備災賑災、血液服務及弱勢社群關懷工作。</p>
+          <p id="url-10" class="org-url">https://www.redcross.org.hk/tc/donate.html</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="https://www.redcross.org.hk/tc/donate.html" target="_blank" rel="noopener noreferrer">前往官網捐款</a>
+          <button class="btn secondary" type="button" onclick="copyUrl('url-10')">複製連結</button>
+        </div>
+      </article>
+
+      <article class="org-card" data-cat="nature">
+        <div>
+          <span class="org-tag">動物福利</span>
+          <h2 class="org-name">香港愛護動物協會 SPCA</h2>
+          <p class="org-summary">推動動物福利、領養、絕育及動物救援與醫療服務。</p>
+          <p id="url-11" class="org-url">https://www.spca.org.hk/ch/support-us/donate</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="https://www.spca.org.hk/ch/support-us/donate" target="_blank" rel="noopener noreferrer">前往官網捐款</a>
+          <button class="btn secondary" type="button" onclick="copyUrl('url-11')">複製連結</button>
+        </div>
+      </article>
+
+      <article class="org-card" data-cat="nature">
+        <div>
+          <span class="org-tag">自然與生態保育</span>
+          <h2 class="org-name">世界自然基金會香港分會 WWF</h2>
+          <p class="org-summary">關注本地生物多樣性、濕地與海洋保育及環境教育。</p>
+          <p id="url-12" class="org-url">https://www.wwf.org.hk/en/support_us/donate/</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="https://www.wwf.org.hk/en/support_us/donate/" target="_blank" rel="noopener noreferrer">前往官網捐款</a>
+          <button class="btn secondary" type="button" onclick="copyUrl('url-12')">複製連結</button>
+        </div>
+      </article>
+    </div>
+
+    <section class="note-card">
+      <h2 class="org-name">捐款小叮嚀</h2>
+      <p class="desc">
+        捐款前請核對瀏覽器網址列是否為各慈善機構官方網域，並留意各機構對扣稅收據及捐款項目的最新說明。
+      </p>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">已複製連結</div>
+
+  <script>
+    function filterOrg(category, btnEl) {
+      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+
+      document.querySelectorAll(".org-card").forEach((card) => {
+        if (category === "all") {
+          card.classList.remove("hidden");
+          return;
+        }
+        const cats = (card.dataset.cat || "").split(" ");
+        card.classList.toggle("hidden", !cats.includes(category));
+      });
+    }
+
+    function copyUrl(elementId) {
+      const el = document.getElementById(elementId);
+      const text = el ? el.textContent.trim() : "";
+      if (!text) return;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showToast).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast();
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function showToast() {
+      const toast = document.getElementById("toast");
+      toast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+  </script>
+</body>
+</html>
