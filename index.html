@@ -646,5 +646,468 @@ Bio重度中毒🐛🐱🐑🐰🐸（lam sir）🐢🦅🦆🦇🐝🐺🐼🐣
       btn.style.transform = 'translateX(-50%)';
     }
   </script>
+<!-- 聖誕飄雪層（不干擾點擊與亂竄按鈕） -->
+<div id="xmas-snow-layer" aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden;"></div>
+
+<style>
+  .xmas-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.14), rgba(22, 163, 74, 0.16));
+    border: 1px solid rgba(220, 38, 38, 0.28);
+    color: inherit;
+    margin-bottom: 10px;
+  }
+
+  .xmas-board-card {
+    margin-top: 22px;
+    border-radius: 22px;
+    padding: 20px;
+    background: var(--surface, #ffffff);
+    border: 1px solid rgba(220, 38, 38, 0.22);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    position: relative;
+    z-index: 10;
+  }
+
+  .xmas-board-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .xmas-board-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .xmas-tab-btn {
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: transparent;
+    color: inherit;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .xmas-tab-btn.active {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #dc2626;
+  }
+
+  .xmas-owner-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+  }
+
+  .xmas-input, .xmas-textarea {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(148, 163, 184, 0.08);
+    color: inherit;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    font-family: inherit;
+  }
+
+  .xmas-textarea {
+    min-height: 78px;
+    resize: vertical;
+    margin-top: 8px;
+  }
+
+  .xmas-form-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .xmas-btn {
+    border: none;
+    border-radius: 12px;
+    background: #16a34a;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 15px;
+    cursor: pointer;
+  }
+
+  .xmas-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .xmas-post-list {
+    list-style: none;
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .xmas-post-item {
+    border-radius: 14px;
+    padding: 12px 14px;
+    background: rgba(148, 163, 184, 0.09);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+
+  .xmas-post-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    opacity: 0.75;
+    margin-bottom: 6px;
+  }
+
+  .xmas-post-body {
+    font-size: 14px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .xmas-reply-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(22, 163, 74, 0.12);
+    border-left: 3px solid #16a34a;
+    font-size: 13px;
+  }
+
+  .xmas-reply-form {
+    margin-top: 8px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .xmas-reply-input {
+    flex: 1;
+    min-width: 180px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    background: transparent;
+    color: inherit;
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+
+  @keyframes xmasFall {
+    0% { transform: translateY(-10vh) translateX(0); opacity: 0.9; }
+    100% { transform: translateY(108vh) translateX(24px); opacity: 0.2; }
+  }
+
+  .xmas-flake {
+    position: absolute;
+    top: -12px;
+    color: #e2e8f0;
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+    animation: xmasFall linear infinite;
+  }
+</style>
+
+<section id="xmas-message-treehole" class="xmas-board-card" aria-label="聖誕留言與樹洞">
+  <div class="xmas-badge">🎄 Merry Christmas · 聖誕暖心信箱與樹洞</div>
+
+  <div class="xmas-board-top">
+    <div class="xmas-board-tabs">
+      <button id="tab-private" class="xmas-tab-btn active" type="button" onclick="switchBoardTab('private')">💌 給 Eason 的私人留言</button>
+      <button id="tab-treehole" class="xmas-tab-btn" type="button" onclick="switchBoardTab('treehole')">🌲 聖誕樹洞</button>
+    </div>
+
+    <div class="xmas-owner-bar">
+      <span id="owner-status-text">訪客模式</span>
+      <button class="xmas-tab-btn" type="button" onclick="toggleOwnerMode()">🔑 站長回覆</button>
+    </div>
+  </div>
+
+  <form id="xmas-post-form" onsubmit="submitBoardPost(event)">
+    <input
+      id="xmas-author-input"
+      class="xmas-input"
+      type="text"
+      maxlength="24"
+      placeholder="你的暱稱（可留空，預設匿名）"
+    />
+    <textarea
+      id="xmas-content-input"
+      class="xmas-textarea"
+      maxlength="600"
+      required
+      placeholder="寫下想給 Eason 的聖誕祝福、悄悄話，或是想放進樹洞的心事..."
+    ></textarea>
+    <div class="xmas-form-row">
+      <span id="xmas-board-hint" style="font-size:12px;opacity:0.75;">私人留言會送給 Eason，也可以直接收到回覆。</span>
+      <button id="xmas-submit-btn" class="xmas-btn" type="submit">🎁 發送</button>
+    </div>
+  </form>
+
+  <ul id="xmas-post-list" class="xmas-post-list"></ul>
+</section>
+
+<script>
+  (function () {
+    const SB_URL = "https://kqcwjyinlagqjfmsgtv.supabase.co";
+    const SB_KEY = "sb_publishable_KHtzmD07Fb_xLNP6tw_yqQ_3tvz0EAb";
+    // 你可以把下面這組回覆暗號改成你自己的密碼
+    const OWNER_PASSCODE = "eason1225";
+
+    let currentBoard = "private"; // "private" | "treehole"
+    let isOwnerUnlocked = false;
+
+    // 1. 生成輕量聖誕飄雪
+    const snowLayer = document.getElementById("xmas-snow-layer");
+    if (snowLayer) {
+      const flakes = ["❄️", "❅", "✨", "🎄"];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement("span");
+        el.className = "xmas-flake";
+        el.textContent = flakes[i % flakes.length];
+        el.style.left = `${(i * 5.6 + Math.random() * 4) % 98}%`;
+        el.style.fontSize = `${12 + (i % 4) * 4}px`;
+        el.style.animationDuration = `${8 + (i % 6) * 2.2}s`;
+        el.style.animationDelay = `${-(i % 7) * 1.5}s`;
+        snowLayer.appendChild(el);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function nowText() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function getTableName(board = currentBoard) {
+      return board === "treehole" ? "treehole_posts" : "private_messages";
+    }
+
+    function getAuthorField(board = currentBoard) {
+      return board === "treehole" ? "nickname" : "sender_name";
+    }
+
+    window.toggleOwnerMode = function () {
+      if (isOwnerUnlocked) {
+        isOwnerUnlocked = false;
+        document.getElementById("owner-status-text").textContent = "訪客模式";
+        loadBoardPosts();
+        return;
+      }
+      const input = prompt("請輸入站長回覆暗號：");
+      if (input === null) return;
+      if (input === OWNER_PASSCODE) {
+        isOwnerUnlocked = true;
+        document.getElementById("owner-status-text").textContent = "✅ 站長回覆模式已開啟";
+        loadBoardPosts();
+      } else {
+        alert("暗號不正確喔！");
+      }
+    };
+
+    window.switchBoardTab = function (board) {
+      currentBoard = board;
+      document.getElementById("tab-private").classList.toggle("active", board === "private");
+      document.getElementById("tab-treehole").classList.toggle("active", board === "treehole");
+
+      const authorInput = document.getElementById("xmas-author-input");
+      const contentInput = document.getElementById("xmas-content-input");
+      const hintEl = document.getElementById("xmas-board-hint");
+
+      if (board === "private") {
+        authorInput.placeholder = "你的名字或暱稱（可留空，預設匿名訪客）";
+        contentInput.placeholder = "想跟 Eason 說什麼聖誕祝福或悄悄話？";
+        hintEl.textContent = "給 Eason 的私人留言，Eason 看到後可以直接在下方回覆。";
+      } else {
+        authorInput.placeholder = "樹洞暱稱（可留空，預設樹洞旅人）";
+        contentInput.placeholder = "把最近的心情、煩惱或聖誕願望放進樹洞裡...";
+        hintEl.textContent = "聖誕樹洞：可以匿名分享心事，也能等 Eason 來回一句暖心話。";
+      }
+
+      loadBoardPosts();
+    };
+
+    window.submitBoardPost = async function (ev) {
+      ev.preventDefault();
+      const btn = document.getElementById("xmas-submit-btn");
+      const authorEl = document.getElementById("xmas-author-input");
+      const contentEl = document.getElementById("xmas-content-input");
+
+      const content = contentEl.value.trim();
+      if (!content) return;
+
+      const defaultAuthor = currentBoard === "treehole" ? "樹洞旅人" : "匿名訪客";
+      const author = authorEl.value.trim() || defaultAuthor;
+
+      btn.disabled = true;
+      try {
+        const payload = {
+          [getAuthorField()]: author,
+          [currentBoard === "treehole" ? "content" : "message"]: content,
+          reply_text: "",
+          replied_at: ""
+        };
+
+        const res = await fetch(`${SB_URL}/rest/v1/${getTableName()}`, {
+          method: "POST",
+          headers: {
+            "apikey": SB_KEY,
+            "Authorization": `Bearer ${SB_KEY}`,
+            "Content-Type": "application/json",
+            "Prefer": "return=representation"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error(await res.text());
+        contentEl.value = "";
+        await loadBoardPosts();
+      } catch (err) {
+        alert("發送失敗，請確認 Supabase 資料表與 Data API 設定。");
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.submitOwnerReply = async function (postId) {
+      if (!isOwnerUnlocked) {
+        alert("請先點右上角「🔑 站長回覆」輸入暗號。");
+        return;
+      }
+      const input = document.getElementById(`reply-input-${postId}`);
+      if (!input) return;
+      const replyText = input.value.trim();
+
+      try {
+        const url = `${SB_URL}/rest/v1/${getTableName()}?id=eq.${encodeURIComponent(postId)}`;
+        const res = await fetch(url, {
+          method: "PATCH",
+          headers: {
+            "apikey": SB_KEY,
+            "Authorization": `Bearer ${SB_KEY}`,
+            "Content-Type": "application/json",
+            "Prefer": "return=representation"
+          },
+          body: JSON.stringify({
+            reply_text: replyText,
+            replied_at: replyText ? nowText() : ""
+          })
+        });
+
+        if (!res.ok) throw new Error(await res.text());
+        await loadBoardPosts();
+      } catch (err) {
+        alert("儲存回覆失敗，請稍後再試。");
+        console.error(err);
+      }
+    };
+
+    async function loadBoardPosts() {
+      const listEl = document.getElementById("xmas-post-list");
+      if (!listEl) return;
+      listEl.innerHTML = `<li class="xmas-post-item">正在載入聖誕紀錄...</li>`;
+
+      const authorCol = getAuthorField();
+      const bodyCol = currentBoard === "treehole" ? "content" : "message";
+
+      try {
+        const url =
+          `${SB_URL}/rest/v1/${getTableName()}` +
+          `?select=id,${authorCol},${bodyCol},reply_text,replied_at,created_at` +
+          `&order=created_at.desc&limit=25`;
+
+        const res = await fetch(url, {
+          headers: {
+            "apikey": SB_KEY,
+            "Authorization": `Bearer ${SB_KEY}`
+          }
+        });
+
+        if (!res.ok) throw new Error(await res.text());
+        const rows = await res.json();
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+          listEl.innerHTML = `<li class="xmas-post-item">🎄 還沒有內容，來寫下第一則聖誕留言或樹洞吧！</li>`;
+          return;
+        }
+
+        listEl.innerHTML = rows.map((row) => {
+          const who = escapeHtml(row[authorCol] || "匿名");
+          const text = escapeHtml(row[bodyCol] || "");
+          const reply = (row.reply_text || "").trim();
+          const replyTime = escapeHtml(row.replied_at || "");
+
+          const replyBlock = reply
+            ? `<div class="xmas-reply-box"><strong>🎅 Eason 的回覆：</strong>${escapeHtml(reply)}${replyTime ? `<span style="opacity:0.65;font-size:11.5px;margin-left:8px;">(${replyTime})</span>` : ""}</div>`
+            : "";
+
+          const ownerForm = isOwnerUnlocked
+            ? `
+              <div class="xmas-reply-form">
+                <input
+                  id="reply-input-${row.id}"
+                  class="xmas-reply-input"
+                  type="text"
+                  maxlength="400"
+                  value="${escapeHtml(reply)}"
+                  placeholder="輸入你想回覆的內容..."
+                />
+                <button class="xmas-btn" type="button" onclick="submitOwnerReply(${row.id})">送出回覆</button>
+              </div>
+            `
+            : "";
+
+          return `
+            <li class="xmas-post-item">
+              <div class="xmas-post-meta">
+                <strong>${who}</strong>
+                <span>#${row.id}</span>
+              </div>
+              <div class="xmas-post-body">${text}</div>
+              ${replyBlock}
+              ${ownerForm}
+            </li>
+          `;
+        }).join("");
+      } catch (err) {
+        listEl.innerHTML = `<li class="xmas-post-item">暫時無法載入內容，請確認 Supabase 表格與 API 設定。</li>`;
+        console.error(err);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadBoardPosts();
+    });
+  })();
+</script>
 </body>
 </html>
