@@ -3,177 +3,353 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>我和朋友的照片</title>
+  <title>照片 · Eason</title>
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --text: #18202c;
+      --muted: #5c6678;
+      --line: rgba(24, 32, 44, 0.08);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
+      min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background: #f5f5f7;
-      color: #111827;
-      padding: 24px 16px 56px;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 64px;
     }
+
     .wrap {
-      max-width: 920px;
+      max-width: 980px;
       margin: 0 auto;
     }
-    .top-bar {
+
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 14px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      margin-bottom: 20px;
     }
+
     .back-link {
       text-decoration: none;
-      color: #111827;
-      background: #ffffff;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 14px;
+      color: var(--text);
+      font-size: 13px;
       font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
     }
+
+    .page-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding-right: 8px;
+    }
+
     h1 {
       margin: 0;
-      font-size: 22px;
+      font-size: 18px;
     }
+
+    .count-badge {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
     .gallery {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
       gap: 16px;
     }
+
     .shot {
-      background: #ffffff;
-      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
       overflow: hidden;
-      border: 1px solid rgba(0, 0, 0, 0.06);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+      box-shadow: var(--shadow);
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-    .shot img {
-      display: block;
+
+    .shot:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.09);
+    }
+
+    .thumb-wrap {
       width: 100%;
       aspect-ratio: 4 / 3;
-      object-fit: cover;
-      background: #e5e7eb;
+      background: #e9edf3;
+      overflow: hidden;
     }
-    .shot-caption {
-      padding: 12px 14px;
-      font-size: 14px;
-      line-height: 1.45;
-    }
-    .shot-date {
+
+    .thumb-wrap img {
       display: block;
-      font-size: 12px;
-      color: #6b7280;
-      margin-top: 4px;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
+
+    .shot-body {
+      padding: 12px 14px;
+    }
+
+    .shot-caption {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
     .lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.84);
+      background: rgba(9, 13, 22, 0.88);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       z-index: 999;
     }
-    .lightbox.open { display: flex; }
+
+    .lightbox.open {
+      display: flex;
+    }
+
     .lightbox-box {
-      max-width: 780px;
+      max-width: 820px;
       width: 100%;
-      background: #18181b;
-      color: #fff;
+      background: #141821;
+      color: #ffffff;
       border-radius: 20px;
       overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
-    .lightbox-box img {
-      width: 100%;
-      max-height: 75vh;
-      object-fit: contain;
-      background: #09090b;
-      display: block;
-    }
-    .lightbox-meta {
-      padding: 14px 18px;
+
+    .lightbox-stage {
+      position: relative;
+      background: #0b0e14;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      font-size: 14px;
+      justify-content: center;
+      min-height: 240px;
     }
+
+    .lightbox-stage img {
+      display: block;
+      width: 100%;
+      max-height: 74vh;
+      object-fit: contain;
+    }
+
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-arrow:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .nav-prev { left: 12px; }
+    .nav-next { right: 12px; }
+
+    .lightbox-meta {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lb-text {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
     .close-btn {
       background: rgba(255, 255, 255, 0.16);
-      color: #fff;
+      color: #ffffff;
       border: none;
-      padding: 6px 12px;
-      border-radius: 8px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="top-bar">
+    <nav class="topbar" aria-label="相簿導覽">
       <a class="back-link" href="./index.html">← 回主頁</a>
-      <h1>我和朋友的照片</h1>
-    </div>
-    <div id="gallery" class="gallery"></div>
+      <div class="page-title-wrap">
+        <h1>照片</h1>
+        <span id="photo-count" class="count-badge">載入中...</span>
+      </div>
+    </nav>
+
+    <main id="gallery" class="gallery"></main>
   </div>
 
   <div id="lightbox" class="lightbox" onclick="closeLightbox()">
     <div class="lightbox-box" onclick="event.stopPropagation()">
-      <img id="lb-img" src="" alt="" />
+      <div class="lightbox-stage">
+        <button class="nav-arrow nav-prev" type="button" aria-label="上一張" onclick="stepPhoto(-1)">‹</button>
+        <img id="lb-img" src="" alt="" />
+        <button class="nav-arrow nav-next" type="button" aria-label="下一張" onclick="stepPhoto(1)">›</button>
+      </div>
       <div class="lightbox-meta">
-        <span id="lb-caption"></span>
+        <span id="lb-caption" class="lb-text"></span>
         <button class="close-btn" type="button" onclick="closeLightbox()">關閉</button>
       </div>
     </div>
   </div>
 
   <script>
-    // 把下面的 src 改成你上傳的照片檔名（例如 "./friend1.jpg"）或圖片網址
-    const PHOTOS = [
-      {
-        src: "./friend1.jpg",
-        caption: "和朋友合照 1",
-        date: "2026"
-      },
-      {
-        src: "./friend2.jpg",
-        caption: "和朋友合照 2",
-        date: "2026"
-      }
-    ];
+    // 檔名規則：friends1.jpg、friends2.png、friends3.webp ...（支援下方所有常見格式）
+    const PREFIX = "friends";
+    const EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".JPG", ".JPEG", ".PNG", ".WEBP"];
+    const MAX_SLOTS = 100;
 
     const galleryEl = document.getElementById("gallery");
+    const countEl = document.getElementById("photo-count");
     const lbEl = document.getElementById("lightbox");
     const lbImg = document.getElementById("lb-img");
     const lbCaption = document.getElementById("lb-caption");
 
-    PHOTOS.forEach((item) => {
-      const card = document.createElement("div");
-      card.className = "shot";
-      card.innerHTML = `
-        <img src="${item.src}" alt="${item.caption}" loading="lazy" />
-        <div class="shot-caption">
-          <span>${item.caption}</span>
-          <span class="shot-date">${item.date || ""}</span>
-        </div>
-      `;
-      card.addEventListener("click", () => {
-        lbImg.src = item.src;
-        lbImg.alt = item.caption;
-        lbCaption.textContent = item.caption;
-        lbEl.classList.add("open");
+    const foundPhotos = [];
+    let currentIndex = 0;
+
+    function checkImage(url) {
+      return new Promise((resolve) => {
+        const tester = new Image();
+        tester.onload = () => resolve(url);
+        tester.onerror = () => resolve(null);
+        tester.src = url;
       });
-      galleryEl.appendChild(card);
-    });
+    }
+
+    async function findSlotPhoto(num) {
+      for (const ext of EXTENSIONS) {
+        const candidate = `./${PREFIX}${num}${ext}`;
+        const hit = await checkImage(candidate);
+        if (hit) return hit;
+      }
+      return null;
+    }
+
+    async function loadAlbum() {
+      let missesInRow = 0;
+
+      for (let i = 1; i <= MAX_SLOTS; i++) {
+        const url = await findSlotPhoto(i);
+        if (url) {
+          missesInRow = 0;
+          foundPhotos.push({
+            src: url,
+            caption: `照片 #${i}`
+          });
+        } else {
+          missesInRow++;
+          if (missesInRow >= 5 && foundPhotos.length > 0) break;
+          if (missesInRow >= 8 && foundPhotos.length === 0) break;
+        }
+      }
+
+      renderGallery();
+    }
+
+    function renderGallery() {
+      galleryEl.innerHTML = "";
+      countEl.textContent = `${foundPhotos.length} 張`;
+
+      if (!foundPhotos.length) {
+        galleryEl.innerHTML =
+          '<div class="empty-state">目前還沒有照片。<br>只要把照片命名為 <strong>friends1.jpg</strong>、<strong>friends2.png</strong> 等上傳到倉庫根目錄，這裡就會自動顯示。</div>';
+        return;
+      }
+
+      foundPhotos.forEach((item, index) => {
+        const card = document.createElement("article");
+        card.className = "shot";
+        card.innerHTML = `
+          <div class="thumb-wrap">
+            <img src="${item.src}" alt="${item.caption}" loading="lazy" />
+          </div>
+          <div class="shot-body">
+            <div class="shot-caption">${item.caption}</div>
+          </div>
+        `;
+        card.addEventListener("click", () => openLightbox(index));
+        galleryEl.appendChild(card);
+      });
+    }
+
+    function openLightbox(index) {
+      currentIndex = index;
+      const item = foundPhotos[currentIndex];
+      lbImg.src = item.src;
+      lbImg.alt = item.caption;
+      lbCaption.textContent = item.caption;
+      lbEl.classList.add("open");
+    }
+
+    function stepPhoto(delta) {
+      if (!foundPhotos.length) return;
+      currentIndex = (currentIndex + delta + foundPhotos.length) % foundPhotos.length;
+      openLightbox(currentIndex);
+    }
 
     function closeLightbox() {
       lbEl.classList.remove("open");
     }
+
+    loadAlbum();
   </script>
 </body>
 </html>
