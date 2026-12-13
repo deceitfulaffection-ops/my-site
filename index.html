@@ -4,6 +4,44 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Eason · eason.date</title>
+ .photo-entry-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 20px;
+  border-radius: 24px;
+  text-decoration: none;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.photo-entry-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.1);
+}
+.photo-entry-tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.65;
+}
+.photo-entry-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+.photo-entry-desc {
+  font-size: 14px;
+  opacity: 0.78;
+  line-height: 1.5;
+}
+.photo-entry-go {
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 4px;
+}
   <style>
     :root {
       --bg: #f4f5f7;
